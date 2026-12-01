@@ -795,6 +795,8 @@ const TOOLS = [
   {id:'img2pdf', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>', color:'sky', title:'Gambar ke PDF', desc:'Kumpulan gambar jadi 1 PDF, bisa atur posisi, ukuran & orientasi.'},
   {id:'img2url', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>', color:'violet', title:'Gambar ke URL', desc:'Upload gambar, dapatkan link URL langsung yang bisa di-share.'},
   {id:'codinglab', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>', color:'mint', title:'Latihan Coding', desc:'Misi selesaikan program dari level Mudah sampai Sulit lengkap dengan Clue.'},
+  {id:'devlearn', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 17-5-5 5-5M16 7l5 5-5 5M14 4l-4 16"/></svg>', color:'sky', title:'Belajar & Latihan', desc:'Kenali HTML, CSS, JavaScript, Python, SQL, dan uji pemahaman dengan PG atau jawaban manual.'},
+  {id:'iqtest', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5.1 2.1c-1.2 1.1-2.1 1.4-2.1 3.4M12 18h.01"/></svg>', color:'violet', title:'Tes Logika 20 Soal', desc:'Kuis logika dengan 20 soal acak tanpa batas waktu, dan hasil skor setelah tes selesai.'},
 ];
 const COLORS = {violet:'var(--violet)', mint:'var(--mint)', sky:'#7cc6fe', pink:'var(--pink)'};
 const gridEl = document.getElementById('grid');
@@ -842,7 +844,36 @@ const TEMPLATES = {
   <a id="img2urlOpen" href="#" target="_blank" class="btn" style="margin-top:10px; display:inline-block; background:var(--mint); text-decoration:none;">Buka di Tab Baru</a>
 </div>
 <p id="img2urlStatus" style="font-size:12px; color:var(--muted); margin-top:10px; min-height:18px;"></p>`,
-  codinglab: `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+  devlearn: `<p class="desc">Pilih materi bahasa pemrograman, pelajari ringkasannya, lalu uji pemahaman dengan PG atau jawaban manual.</p>
+<label>Materi</label>
+<select id="dlLanguage" onchange="renderDevLesson()">
+  <option value="html">HTML</option><option value="css">CSS</option>
+  <option value="javascript">JavaScript</option><option value="python">Python</option>
+  <option value="sql">SQL</option><option value="php">PHP</option>
+</select>
+<div id="dlLesson" class="about-box" style="padding:16px;margin-top:12px;"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+  <button class="btn" onclick="startDevQuiz('pg')">Latihan PG</button>
+  <button class="btn secondary" onclick="startDevQuiz('manual')">Latihan Manual</button>
+</div>
+<div id="dlQuiz" style="margin-top:14px;"></div>`,
+  iqtest: `<p class="desc">20 soal logika acak, 10 poin per jawaban benar, tanpa batas waktu. Jawaban yang salah tidak bisa diulang; kamu bisa lanjut atau menyerah untuk melewati soal. Hasil ini skor kuis latihan, bukan pengukuran IQ profesional.</p>
+<div id="iqStartBox" style="text-align:center;padding:18px;">
+  <label>Nama peserta</label><input type="text" id="iqName" maxlength="40" placeholder="Masukkan nama kamu">
+  <button class="btn" onclick="startIQTest()" style="width:100%">Mulai Tes</button>
+</div>
+<div id="iqQuiz" style="display:none">
+  <div style="font-weight:800"><span id="iqProgress"></span></div>
+  <div id="iqQuestion" class="about-box" style="padding:16px;margin-top:12px"></div>
+  <div id="iqAnswers" style="display:grid;gap:8px;margin-top:12px"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <button id="iqGiveUp" class="btn secondary" onclick="giveUpIQQuestion()" style="margin-top:14px">Menyerah / Lewati Soal</button>
+  <button id="iqNext" class="btn" onclick="nextIQQuestion()" style="display:none">Lanjut →</button>
+</div>
+</div>
+<div id="iqResult"></div>`,
+ 
+codinglab: `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
   <span id="clBadge" style="background:var(--mint); color:#14151a; border:2px solid var(--ink); padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800;">Level 1 • Mudah</span>
   <span id="clProgress" style="font-size:12px; font-weight:700; color:var(--muted);">Misi 1 / 6</span>
 </div>
@@ -870,8 +901,214 @@ function openPanel(id){
   if(id === 'tictactoe') { document.getElementById('tttMode').value = 'pvp'; document.getElementById('tttDifficulty').style.display = 'none'; resetTTT(); }
   if(id === 'pptx') { slides = []; addSlide(); updateCoverPreview(); selectThemeColor('#FFD43B', document.querySelector('.swatch')); }
   if(id === 'ai') { renderChat(); aiImageData = null; setAIMode('belajar'); }
+  if(id === 'devlearn') { renderDevLesson(); document.getElementById('dlQuiz').innerHTML = ''; }
   if(id === 'img2url') { img2urlFile = null; }
   if(id === 'codinglab') { loadCodingMission(0); }
+}
+
+const DEV_LESSONS = {
+  html: `<h3>HTML — struktur halaman web</h3><p>HTML (HyperText Markup Language) menyusun struktur dan makna konten halaman web. HTML bukan bahasa pemrograman: HTML mendeskripsikan elemen, sementara CSS mengatur tampilannya dan JavaScript menambahkan perilaku.</p><p><b>Elemen dasar:</b> heading memakai <code>&lt;h1&gt;</code>–<code>&lt;h6&gt;</code>, paragraf <code>&lt;p&gt;</code>, tautan <code>&lt;a href="..."&gt;</code>, gambar <code>&lt;img src="..." alt="..."&gt;</code>, daftar <code>&lt;ul&gt;</code>/<code>&lt;ol&gt;</code>, dan formulir <code>&lt;form&gt;</code>. Gunakan elemen semantik seperti <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, dan <code>&lt;footer&gt;</code> agar struktur jelas dan lebih mudah diakses.</p><p>Dokumen biasanya berisi <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html lang="id"&gt;</code>, <code>&lt;head&gt;</code> untuk metadata, dan <code>&lt;body&gt;</code> untuk konten. Pasangkan tag dengan benar; sebagian elemen, seperti <code>&lt;img&gt;</code> dan <code>&lt;br&gt;</code>, tidak memiliki tag penutup.</p>`,
+  css: `<h3>CSS — tampilan halaman</h3><p>CSS (Cascading Style Sheets) mengatur warna, ukuran, jarak, tata letak, dan tampilan responsif. Aturan CSS berbentuk <code>selector { property: value; }</code>. Selector dapat berupa elemen, class (<code>.card</code>), atau id (<code>#menu</code>).</p><p>Box model terdiri dari content, padding, border, dan margin. Flexbox cocok untuk susunan satu dimensi; Grid untuk baris dan kolom. Media query seperti <code>@media (max-width: 600px)</code> membantu menyesuaikan desain untuk layar kecil. Perhatikan specificity dan cascade saat aturan saling bertentangan.</p>`,
+  javascript: `<h3>JavaScript — perilaku halaman</h3><p>JavaScript menjalankan logika interaktif di browser maupun server. Nilai dapat disimpan dengan <code>const</code> atau <code>let</code>; gunakan <code>const</code> jika variabel tidak perlu di-assign ulang. Tipe data mencakup string, number, boolean, null, undefined, object, dan array.</p><p>Fungsi dapat menerima parameter dan mengembalikan nilai dengan <code>return</code>. Array menyediakan metode seperti <code>map</code>, <code>filter</code>, dan <code>reduce</code>. DOM memungkinkan halaman diubah melalui JavaScript. Operasi asynchronous sering memakai <code>Promise</code> dan <code>async/await</code>; tangani kegagalan dengan <code>try/catch</code>.</p>`,
+  python: `<h3>Python — bahasa serbaguna</h3><p>Python dikenal dengan sintaks yang mudah dibaca. Blok kode ditentukan oleh indentasi. Gunakan <code>def</code> untuk fungsi, <code>if</code> untuk kondisi, dan <code>for</code>/<code>while</code> untuk pengulangan.</p><p>List menyimpan urutan data yang bisa diubah, tuple bersifat immutable, dictionary menyimpan pasangan key-value, dan set menyimpan nilai unik. Gunakan <code>try/except</code> untuk menangani error. Pustaka standar dan package eksternal memperluas kemampuan Python.</p>`,
+  sql: `<h3>SQL — mengelola basis data relasional</h3><p>SQL (Structured Query Language) digunakan untuk membaca dan mengelola data relasional. <code>SELECT</code> memilih kolom, <code>FROM</code> menentukan tabel, <code>WHERE</code> menyaring baris, dan <code>ORDER BY</code> mengurutkan hasil.</p><p><code>JOIN</code> menggabungkan data antartabel. <code>GROUP BY</code> mengelompokkan baris untuk fungsi agregat seperti <code>COUNT</code>, <code>SUM</code>, atau <code>AVG</code>. Gunakan parameterized query untuk menghindari SQL injection; jangan menyatukan input pengguna langsung ke dalam query.</p>`,
+  php: `<h3>PHP — pemrograman sisi server</h3><p>PHP menjalankan kode di server dan sering digunakan untuk membangun aplikasi web. Kode PHP ditulis di antara <code>&lt;?php</code> dan <code>?&gt;</code>. Variabel diawali tanda <code>$</code>; fungsi didefinisikan dengan <code>function</code>.</p><p>PHP dapat menerima request, memproses formulir, dan berkomunikasi dengan database. Validasi input di server, gunakan prepared statements untuk query database, dan jangan menyimpan password dalam bentuk teks biasa—gunakan fungsi hash password.</p>`
+};
+
+const DEV_QUIZ = [
+  {lang:'html',q:'Elemen HTML mana yang tepat untuk konten utama unik sebuah halaman?',a:['<main>','<section>','<aside>','<summary>'],c:0,manual:'main'},
+  {lang:'html',q:'Atribut apa yang memberi deskripsi alternatif pada gambar untuk aksesibilitas?',a:['title','alt','aria-label wajib','caption'],c:1,manual:'alt'},
+  {lang:'html',q:'Atribut form apa yang menentukan URL tujuan pengiriman data?',a:['src','target','action','method'],c:2,manual:'action'},
+  {lang:'html',q:'Tag mana yang menghubungkan dokumen HTML dengan file CSS eksternal?',a:['<style>','<css>','<script>','<link>'],c:3,manual:'link'},
+  {lang:'html',q:'Elemen mana yang paling tepat untuk navigasi utama situs?',a:['<nav>','<div>','<mark>','<figure>'],c:0,manual:'nav'},
+  {lang:'html',q:'Apa kegunaan atribut `for` pada elemen <label>?',a:['Mengurutkan form','Menghubungkan label dengan id input','Mengirim form','Menyembunyikan input'],c:1,manual:'menghubungkan label dengan input'},
+  {lang:'html',q:'Tag mana yang menyatakan suatu teks sebagai singkatan dan bisa diberi kepanjangan?',a:['<short>','<acronym>','<abbr>','<small>'],c:2,manual:'abbr'},
+  {lang:'html',q:'Atribut `defer` pada script eksternal membuat script dijalankan...',a:['sebelum HTML dibaca','hanya jika diklik','di server','setelah HTML selesai diparse'],c:3,manual:'setelah html selesai diparse'},
+  {lang:'html',q:'Atribut mana yang membuat input wajib diisi sebelum form dikirim?',a:['required','validate','needed','mandatory'],c:0,manual:'required'},
+  {lang:'html',q:'Pasangan elemen mana yang tepat untuk tabel?',a:['<row>/<col>','<tr>/<td>','<table>/<item>','<tbody>/<cell>'],c:1,manual:'tr dan td'},
+  {lang:'css',q:'Selector apa yang memilih elemen dengan class `kartu`?',a:['#kartu','kartu','.kartu','*kartu'],c:2,manual:'.kartu'},
+  {lang:'css',q:'Dalam box model standar, properti apa yang mengatur ruang di dalam border?',a:['margin','outline','gap','padding'],c:3,manual:'padding'},
+  {lang:'css',q:'Properti Flexbox apa yang mengatur distribusi item sepanjang sumbu utama?',a:['justify-content','align-items','flex-wrap','place-items'],c:0,manual:'justify-content'},
+  {lang:'css',q:'Unit mana relatif terhadap ukuran font elemen root?',a:['em','rem','vh','%'],c:1,manual:'rem'},
+  {lang:'css',q:'Selector mana memiliki specificity paling tinggi?',a:['p',' .note','main p','#note'],c:3,manual:'#note'},
+  {lang:'css',q:'Properti apa membuat perubahan nilai CSS berlangsung bertahap?',a:['transform','animation-delay','transition','ease'],c:2,manual:'transition'},
+  {lang:'css',q:'Apa fungsi `box-sizing: border-box`?',a:['Padding dan border dihitung dalam ukuran width/height','Menghapus border','Membuat elemen fixed','Mengubah margin jadi padding'],c:0,manual:'padding dan border dihitung dalam width'},
+  {lang:'css',q:'Media query apa untuk aturan layar dengan lebar maksimum 600px?',a:['@screen 600px','@media (max-width: 600px)','@responsive 600','@media width<600'],c:1,manual:'@media (max-width: 600px)'},
+  {lang:'css',q:'Properti Grid mana menentukan jumlah/ukuran kolom?',a:['grid-flow','grid-gap','grid-template-columns','grid-columns-auto'],c:2,manual:'grid-template-columns'},
+  {lang:'css',q:'Nilai `position` apa yang menempel relatif ke viewport saat halaman digulir?',a:['absolute','relative','sticky','fixed'],c:3,manual:'fixed'},
+  {lang:'javascript',q:'Apa hasil `typeof null` di JavaScript?',a:['"object"','"null"','"undefined"','"boolean"'],c:0,manual:'object'},
+  {lang:'javascript',q:'Metode array apa yang menghasilkan array baru dari setiap item yang ditransformasi?',a:['forEach','map','find','some'],c:1,manual:'map'},
+  {lang:'javascript',q:'Apa hasil `Boolean("")`?',a:['true','null','false','error'],c:2,manual:'false'},
+  {lang:'javascript',q:'Kata kunci apa untuk menunggu Promise di dalam fungsi async?',a:['yield','wait','promise','await'],c:3,manual:'await'},
+  {lang:'javascript',q:'Operator `===` membandingkan...',a:['nilai dan tipe tanpa coercion','nilai saja dengan coercion','referensi saja','tipe saja'],c:0,manual:'nilai dan tipe'},
+  {lang:'javascript',q:'Apa hasil `[1,2,3].filter(n => n > 1)`?',a:['[1]','[2,3]','[true,true]','3'],c:1,manual:'[2,3]'},
+  {lang:'javascript',q:'Event apa yang umum dipakai untuk mendeteksi klik elemen?',a:['change','submit','click','load'],c:2,manual:'click'},
+  {lang:'javascript',q:'Bagaimana menangani error di dalam blok async/await?',a:['if/else saja','Promise.stop','await/catch saja','try/catch'],c:3,manual:'try/catch'},
+  {lang:'javascript',q:'Apa yang dikembalikan fungsi tanpa pernyataan return?',a:['undefined','null','false','0'],c:0,manual:'undefined'},
+  {lang:'javascript',q:'Metode apa mengubah JSON string menjadi nilai JavaScript?',a:['JSON.stringify','JSON.parse','JSON.decode','JSON.object'],c:1,manual:'json.parse'},
+  {lang:'python',q:'Tipe data Python mana menyimpan pasangan key-value?',a:['list','tuple','dict','set'],c:2,manual:'dict'},
+  {lang:'python',q:'Apa hasil `list(range(2, 7, 2))`?',a:['[2,4,6]','[2,4,6,8]','[2,3,4,5,6]','[0,2,4,6]'],c:0,manual:'[2, 4, 6]'},
+  {lang:'python',q:'Keyword apa yang digunakan untuk mendefinisikan fungsi?',a:['func','def','function','lambda'],c:1,manual:'def'},
+  {lang:'python',q:'Apa hasil `"py" * 3`?',a:['py3','py py py','error','pypypy'],c:3,manual:'pypypy'},
+  {lang:'python',q:'Struktur data mana menjamin item unik?',a:['list','tuple','set','dict'],c:2,manual:'set'},
+  {lang:'python',q:'Blok mana yang menangani exception?',a:['except','catch','error','finally saja'],c:0,manual:'except'},
+  {lang:'python',q:'Apa hasil `bool([])`?',a:['True','False','None','error'],c:1,manual:'false'},
+  {lang:'python',q:'Sintaks comprehension list yang membuat kuadrat 0 sampai 3?',a:['{x*x for x in range(4)}','[x^2 range(4)]','(x*x for x in 4)','[x*x for x in range(4)]'],c:3,manual:'[x*x for x in range(4)]'},
+  {lang:'python',q:'Apa kegunaan `__init__` pada class?',a:['Menginisialisasi instance','Menghapus class','Menjalankan loop','Membuat module'],c:0,manual:'menginisialisasi instance'},
+  {lang:'python',q:'Apa hasil `10 // 3`?',a:['3.33','3','1','4'],c:1,manual:'3'},
+  {lang:'sql',q:'Klausa mana menyaring grup setelah `GROUP BY`?',a:['WHERE','ORDER BY','HAVING','LIMIT'],c:2,manual:'having'},
+  {lang:'sql',q:'Jenis JOIN yang hanya mengambil baris dengan pasangan di kedua tabel?',a:['INNER JOIN','LEFT JOIN','FULL JOIN','CROSS JOIN'],c:0,manual:'inner join'},
+  {lang:'sql',q:'Apa fungsi `COUNT(*)`?',a:['Menjumlahkan nilai','Menghitung baris','Menghitung kolom unik','Mengurutkan data'],c:1,manual:'menghitung baris'},
+  {lang:'sql',q:'Klausa apa untuk mengurutkan hasil dari terbesar ke terkecil?',a:['GROUP BY DESC','SORT DESC','ORDER BY kolom DESC','WHERE DESC'],c:2,manual:'order by desc'},
+  {lang:'sql',q:'Cara paling aman memasukkan input user ke query aplikasi?',a:['Gabung string','Escape manual seadanya','Simpan query ke HTML','Parameterized query'],c:3,manual:'parameterized query'},
+  {lang:'sql',q:'Apa arti `LEFT JOIN`?',a:['Semua baris kiri dan pasangan yang cocok dari kanan','Hanya baris yang tidak cocok','Semua baris kanan','Menghapus tabel kiri'],c:0,manual:'semua baris kiri'},
+  {lang:'sql',q:'Fungsi agregat apa menghitung nilai rata-rata?',a:['SUM','AVG','MEAN','MID'],c:1,manual:'avg'},
+  {lang:'sql',q:'Perintah apa mengubah data yang sudah ada?',a:['INSERT','CREATE','UPDATE','SELECT'],c:2,manual:'update'},
+  {lang:'sql',q:'Klausa apa memilih baris unik tanpa duplikasi hasil?',a:['UNIQUE','GROUP','ONLY','DISTINCT'],c:3,manual:'distinct'},
+  {lang:'sql',q:'Apa fungsi foreign key?',a:['Menghubungkan referensi antar tabel','Mengurutkan tabel','Mengenkripsi kolom','Membuat database baru'],c:0,manual:'menghubungkan tabel'},
+  {lang:'php',q:'Bagaimana penulisan variabel `$nama` yang benar di PHP?',a:['nama$','\$nama','var nama','%nama'],c:1,manual:'$nama'},
+  {lang:'php',q:'Apa kegunaan `password_hash()`?',a:['Mengenkripsi seluruh database','Membuat cookie','Membuat hash password','Membandingkan dua string'],c:2,manual:'hash password'},
+  {lang:'php',q:'Cara yang disarankan untuk mencegah SQL injection?',a:['Prepared statements','Menyembunyikan form','Mengubah nama tabel','Memakai GET'],c:0,manual:'prepared statements'},
+  {lang:'php',q:'Superglobal PHP untuk data form yang dikirim dengan POST?',a:['$_FORM','$_POST','$_INPUT','$_DATA'],c:1,manual:'$_post'},
+  {lang:'php',q:'Operator PHP apa untuk menggabungkan string?',a:['+','.','&','::'],c:1,manual:'.'},
+  {lang:'php',q:'Fungsi apa lazimnya untuk mengeluarkan teks yang aman ke HTML?',a:['echo_raw','htmlspecialchars','print_html_only','decode_html'],c:1,manual:'htmlspecialchars'},
+  {lang:'php',q:'Apa fungsi `session_start()`?',a:['Memulai atau melanjutkan session','Mengakhiri database','Membuat user admin','Mengirim email'],c:0,manual:'memulai session'},
+  {lang:'php',q:'Keyword untuk membuat class di PHP?',a:['object','struct','class','type'],c:2,manual:'class'},
+  {lang:'php',q:'Apa hasil `count([2,4,6])`?',a:['2','3','6','12'],c:1,manual:'3'},
+  {lang:'php',q:'Operator perbandingan identik yang memeriksa nilai dan tipe?',a:['=','==','===','!='],c:2,manual:'==='}
+];
+
+const GENERAL_IQ_QUESTIONS = [
+  {q:'Lanjutkan pola: 2, 4, 8, 16, ...',a:['18','24','32','36'],c:2},
+  {q:'Lanjutkan pola: 3, 6, 11, 18, 27, ...',a:['36','38','40','42'],c:1},
+  {q:'Lanjutkan pola: 1, 1, 2, 3, 5, 8, ...',a:['11','12','13','14'],c:2},
+  {q:'Lanjutkan pola: 81, 27, 9, 3, ...',a:['0','1','2','6'],c:1},
+  {q:'Lanjutkan pola: 5, 10, 20, 40, ...',a:['60','70','80','100'],c:2},
+  {q:'Mana yang berbeda dari kelompok ini?',a:['Apel','Mangga','Wortel','Pisang'],c:2},
+  {q:'Semua burung punya sayap. Elang adalah burung. Kesimpulan yang pasti?',a:['Elang punya sayap','Semua yang punya sayap adalah elang','Elang pasti bisa berenang','Tidak bisa disimpulkan'],c:0},
+  {q:'Buku berhubungan dengan membaca seperti garpu berhubungan dengan...',a:['Memotong','Makan','Memasak','Menulis'],c:1},
+  {q:'Jika hari ini Rabu, 10 hari lagi hari apa?',a:['Jumat','Sabtu','Minggu','Senin'],c:1},
+  {q:'Jam menunjukkan pukul 03.00. Berapa sudut terkecil antara jarumnya?',a:['45°','60°','90°','120°'],c:2},
+  {q:'Dina lebih tinggi dari Rani. Rani lebih tinggi dari Sita. Siapa paling pendek?',a:['Dina','Rani','Sita','Tidak dapat diketahui'],c:2},
+  {q:'5 mesin membuat 5 barang dalam 5 menit. Berapa menit 100 mesin membuat 100 barang?',a:['5','20','100','500'],c:0},
+  {q:'Ayah berumur 40 tahun dan anak 10 tahun. Berapa tahun lagi umur ayah dua kali umur anak?',a:['10','15','20','25'],c:2},
+  {q:'Lanjutkan pola huruf: A, C, F, J, O, ...',a:['S','T','U','V'],c:2},
+  {q:'Mana yang bukan bentuk 2D?',a:['Persegi','Segitiga','Lingkaran','Kubus'],c:3},
+  {q:'Semua Zor adalah Mir. Semua Mir adalah Lan. Kesimpulan yang pasti?',a:['Semua Lan adalah Zor','Semua Zor adalah Lan','Tidak ada Zor yang Lan','Semua Mir adalah Zor'],c:1},
+  {q:'Ada 12 permen. Setengahnya dibagikan, lalu 2 dimakan. Berapa yang tersisa?',a:['2','4','6','8'],c:1},
+  {q:'Lanjutkan pola: 100, 50, 25, 12.5, ...',a:['6.25','5.25','7.5','10'],c:0},
+  {q:'Sebuah persegi memiliki sisi 6 cm. Berapa luasnya?',a:['12 cm²','24 cm²','30 cm²','36 cm²'],c:3},
+  {q:'Lanjutkan pola: 2, 5, 10, 17, 26, ...',a:['35','36','37','38'],c:2}
+];
+
+let devQuizQuestion = null, devQuizMode = 'pg', iqQuestions = [], iqIndex = 0, iqScore = 0, iqDone = 0, iqStartedAt = 0, iqDeadline = 0, iqTimerId = null, iqLocked = false;
+
+window.renderDevLesson = function() {
+  const el = document.getElementById('dlLesson'); if (!el) return;
+  el.innerHTML = DEV_LESSONS[document.getElementById('dlLanguage').value];
+};
+window.startDevQuiz = function(mode) {
+  devQuizMode = mode;
+  const lang = document.getElementById('dlLanguage').value;
+  devQuizQuestion = DEV_QUIZ.filter(q => q.lang === lang)[Math.floor(Math.random() * DEV_QUIZ.filter(q => q.lang === lang).length)];
+  const box = document.getElementById('dlQuiz');
+  box.innerHTML = `<div class="about-box"><b>${devQuizQuestion.q}</b><div id="dlAnswerArea"></div><div id="dlFeedback" style="margin-top:10px;font-weight:800"></div><button id="dlSubmit" class="btn" onclick="checkDevQuiz()">Kirim Jawaban</button><button id="dlNext" class="btn secondary" onclick="startDevQuiz(devQuizMode)" style="display:none">Lanjut →</button></div>`;
+  const area = document.getElementById('dlAnswerArea');
+  if (mode === 'pg') area.innerHTML = devQuizQuestion.a.map((a,i) => `<label style="padding:8px;border:1px solid var(--muted);border-radius:8px"><input type="radio" name="dlAnswer" value="${i}" style="width:auto"> ${a.replace(/</g,'&lt;')}</label>`).join('');
+  else area.innerHTML = `<label>Jawaban kamu</label><input id="dlManualAnswer" type="text" placeholder="Ketik jawaban..." autocomplete="off">`;
+};
+window.checkDevQuiz = function() {
+  const answer = devQuizMode === 'pg' ? document.querySelector('input[name="dlAnswer"]:checked')?.value : document.getElementById('dlManualAnswer')?.value;
+  if (answer == null || !String(answer).trim()) return showGlassNotif('Pilih atau ketik jawaban dulu.');
+  const correct = devQuizMode === 'pg' ? Number(answer) === devQuizQuestion.c : String(answer).toLowerCase().trim().replace(/\s+/g,' ') === devQuizQuestion.manual.toLowerCase().trim().replace(/\s+/g,' ');
+  const feedback = document.getElementById('dlFeedback');
+  feedback.style.color = correct ? '#16803c' : 'var(--red)';
+  feedback.textContent = correct ? '✅ Benar! ' + devQuizQuestion.a[devQuizQuestion.c] : '❌ Belum tepat. Jawaban: ' + devQuizQuestion.a[devQuizQuestion.c];
+  document.getElementById('dlSubmit').style.display = 'none';
+  document.getElementById('dlNext').style.display = 'inline-block';
+};
+
+window.startIQTest = function() {
+  const name = document.getElementById('iqName').value.trim();
+  if (!name) return showGlassNotif('Isi nama peserta dulu.');
+
+  iqQuestions = [...GENERAL_IQ_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 20);
+  iqIndex = 0;
+  iqScore = 0;
+  iqDone = 0;
+  iqLocked = false;
+  iqStartedAt = Date.now();
+
+  document.getElementById('iqStartBox').style.display = 'none';
+  document.getElementById('iqQuiz').style.display = 'block';
+  document.getElementById('iqResult').innerHTML = '';
+  showIQQuestion();
+};
+
+window.giveUpIQQuestion = function() {
+  if (iqLocked) return;
+  iqLocked = true;
+  iqDone++;
+  document.getElementById('iqProgress').textContent =
+    `Soal ${iqIndex + 1} / ${iqQuestions.length} • Dilewati`;
+
+  const buttons = document.querySelectorAll('#iqAnswers button');
+  buttons.forEach((button, i) => {
+    button.disabled = true;
+    if (i === iqQuestions[iqIndex].c) {
+      button.style.background = 'var(--mint)';
+      button.style.color = '#14151a';
+    }
+  });
+
+  document.getElementById('iqGiveUp').style.display = 'none';
+  document.getElementById('iqNext').style.display = 'inline-block';
+};
+function showIQQuestion() {
+  iqLocked = false;
+  const q = iqQuestions[iqIndex];
+  document.getElementById('iqProgress').textContent = `Soal ${iqIndex+1} / ${iqQuestions.length} • Benar ${iqScore/10}`;
+  document.getElementById('iqQuestion').textContent = q.q;
+  document.getElementById('iqAnswers').innerHTML = q.a.map((a,i)=>`<button class="btn secondary" style="margin:0;text-align:left" onclick="answerIQ(${i})">${a.replace(/</g,'&lt;')}</button>`).join('');
+  document.getElementById('iqNext').style.display = 'none';
+  document.getElementById('iqGiveUp').style.display = 'inline-block';
+}
+window.answerIQ = function(n) {
+  if (iqLocked) return;
+  iqLocked = true; iqDone++;
+  const q = iqQuestions[iqIndex];
+  const buttons = document.querySelectorAll('#iqAnswers button');
+  buttons.forEach((b,i)=>{ b.disabled=true; if(i===q.c){b.style.background='var(--mint)';b.style.color='#14151a';} else if(i===n){b.style.background='var(--pink)';} });
+  if(n===q.c) iqScore += 10;
+  document.getElementById('iqProgress').textContent = `Soal ${iqIndex+1} / ${iqQuestions.length} • ${n === q.c ? 'Benar' : 'Salah'} • Skor ${iqScore}`;
+  document.getElementById('iqGiveUp').style.display = 'none';
+  if (iqIndex === iqQuestions.length - 1) return finishIQTest(false);
+  document.getElementById('iqNext').style.display = 'inline-block';
+};
+window.nextIQQuestion = function() {
+  if (!iqLocked) return;
+  if (iqIndex >= iqQuestions.length-1) return finishIQTest(false);
+  iqIndex++; showIQQuestion();
+};
+function finishIQTest(timeUp) {
+  if (!iqQuestions.length || document.getElementById('iqQuiz').style.display === 'none') return;
+  clearInterval(iqTimerId);
+  const seconds = Math.floor((Date.now()-iqStartedAt)/1000);
+  const mins = Math.floor(seconds/60), secs = seconds%60;
+  const score = iqScore;
+  const band = score >= 160 ? 'sangat tinggi' : score >= 120 ? 'di atas rata-rata' : score >= 80 ? 'sedang' : 'perlu terus berlatih';
+  const motivation = score >= 160
+    ? 'Jangan berhenti belajar atau sombong terhadap orang lain, karena orang lain juga sedang berproses. Bukan berarti bodoh. #by razoor'
+    : 'Terus berlatih dan jangan menyerah. Kemampuan berkembang lewat rasa ingin tahu, latihan, dan waktu. #by razoor';
+  document.getElementById('iqQuiz').style.display = 'none';
+  const result = document.getElementById('iqResult');
+  result.innerHTML = `<div class="modal-confirm open" style="z-index:100001"><div class="modal-box" style="max-width:420px"><h3>${timeUp?'Waktu test selesai':'Tes selesai!'}</h3><p style="font-size:12px">Menghitung hasil anda…</p><div style="font-size:28px;animation:bounce .6s infinite alternate">⏳</div></div></div>`;
+  setTimeout(()=>{
+    result.innerHTML = `<div class="modal-confirm open" style="z-index:100001" onclick="if(event.target===this)this.remove()"><div class="modal-box" style="max-width:440px;text-align:left"><h3 style="text-align:center">HASIL TEST IQ ANDA: ${score} poin</h3><p><b>NAMA USER:</b> ${escapeIQName(document.getElementById('iqName').value)}</p><p><b>SOAL TERSELESAIKAN:</b> ${iqDone} / 20</p><p><b>WAKTU PENGERJAAN:</b> ${mins} menit ${secs} detik</p><p><b>HASIL TEST (NILAI):</b> ${score} / 200</p><p><b>IQ:</b> ${band} (kategori skor latihan, bukan IQ klinis)</p><p><b>MOTIVASI DARI SISTEM:</b> ${motivation}</p><button class="btn" style="width:100%" onclick="this.closest('.modal-confirm').remove();document.getElementById('iqStartBox').style.display='block';iqQuestions=[]">Tutup</button></div></div>`;
+  },1400);
+}
+function escapeIQName(s) {
+  const d=document.createElement('div'); d.textContent=s; return d.innerHTML;
 }
 
 const CODING_MISSIONS = [
@@ -1187,17 +1424,37 @@ document.addEventListener('click', function(e) { const menu = document.getElemen
 let chatHistory = [], aiImageData = null, aiMode = 'belajar';
 function setAIMode(mode) { aiMode = mode; const btnBelajar = document.getElementById('modeBelajar'); const btnBiasa = document.getElementById('modeBiasa'); if (mode === 'belajar') { btnBelajar.style.background = 'var(--mint)'; btnBiasa.style.background = 'var(--card)'; showGlassNotif('AI Mode: Belajar (Fokus Materi)'); } else { btnBiasa.style.background = 'var(--yellow)'; btnBelajar.style.background = 'var(--card)'; showGlassNotif('AI Mode: Biasa (Ngobrol Santai)'); } }
 
-function renderChat(){ const log = document.getElementById('chatLog'); if(!log) return; log.innerHTML = ''; chatHistory.forEach((m, index) => { const div = document.createElement('div'); div.className = 'chat-bubble ' + (m.role === 'user' ? 'user' : 'ai'); if(m.role === 'ai'){ let lines = m.text.split('\n'); let rawTitle = lines[0].replace(/\*\*/g, '').trim(); let cleanTitle = rawTitle.replace(/^materi\s+/i, '').trim(); if(!cleanTitle || cleanTitle.toLowerCase().includes('error')) cleanTitle = "Balasan AI"; let body = lines.slice(1).join('\n').trim(); if(!body) { body = rawTitle; cleanTitle = "Pesan AI"; } let tombol = ""; if (aiMode === 'belajar') { tombol = `<div style="display:flex; gap:8px; margin-top:15px; flex-wrap:wrap; border-top:2px dashed var(--muted); padding-top:10px;"><button onclick="generateFromAI('png', ${index})" style="border:2px solid var(--ink); background:var(--sky); font-weight:bold; border-radius:5px; cursor:pointer; font-size:12px; padding:6px 10px; box-shadow:var(--shadow-sm); color:#14151a;">Buat PNG</button><button onclick="generateFromAI('pdf', ${index})" style="border:2px solid var(--ink); background:var(--violet); font-weight:bold; border-radius:5px; cursor:pointer; font-size:12px; padding:6px 10px; box-shadow:var(--shadow-sm); color:#14151a;">Buat PDF</button><button onclick="generateFromAI('pptx', ${index})" style="border:2px solid var(--ink); background:var(--mint); font-weight:bold; border-radius:5px; cursor:pointer; font-size:12px; padding:6px 10px; box-shadow:var(--shadow-sm); color:#14151a;">Buat PPTX</button></div>`; } div.innerHTML = `<div style="font-size:18px; font-weight:800; font-family:'Plus Jakarta Sans'; border-bottom:2px solid var(--ink); padding-bottom:8px; margin-bottom:12px;">${cleanTitle}</div><div style="white-space:pre-wrap; line-height:1.6;">${body}</div>${tombol}`; } else { div.textContent = m.text; } log.appendChild(div); }); log.scrollTop = log.scrollHeight; }
+function renderChat(){ const log = document.getElementById('chatLog'); if(!log) return; log.innerHTML = ''; chatHistory.forEach((m, index) => { const div = document.createElement('div'); div.className = 'chat-bubble ' + (m.role === 'user' ? 'user' : 'ai'); if(m.role === 'user'){ if(m.image){ const img=document.createElement('img'); img.src=m.image; img.alt='Foto yang dikirim'; img.style.cssText='display:block;max-width:100%;max-height:280px;object-fit:contain;border-radius:10px;margin-bottom:8px;'; div.appendChild(img); } if(m.text){ const caption=document.createElement('div'); caption.textContent=m.text; div.appendChild(caption); } } else if(m.role === 'ai'){ let lines = m.text.split('\n'); let rawTitle = lines[0].replace(/\*\*/g, '').trim(); let cleanTitle = rawTitle.replace(/^materi\s+/i, '').trim(); if(!cleanTitle || cleanTitle.toLowerCase().includes('error')) cleanTitle = "Balasan AI"; let body = lines.slice(1).join('\n').trim(); if(!body) { body = rawTitle; cleanTitle = "Pesan AI"; } let tombol = ""; if (aiMode === 'belajar') { tombol = `<div style="display:flex; gap:8px; margin-top:15px; flex-wrap:wrap; border-top:2px dashed var(--muted); padding-top:10px;"><button onclick="generateFromAI('png', ${index})" style="border:2px solid var(--ink); background:var(--sky); font-weight:bold; border-radius:5px; cursor:pointer; font-size:12px; padding:6px 10px; box-shadow:var(--shadow-sm); color:#14151a;">Buat PNG</button><button onclick="generateFromAI('pdf', ${index})" style="border:2px solid var(--ink); background:var(--violet); font-weight:bold; border-radius:5px; cursor:pointer; font-size:12px; padding:6px 10px; box-shadow:var(--shadow-sm); color:#14151a;">Buat PDF</button><button onclick="generateFromAI('pptx', ${index})" style="border:2px solid var(--ink); background:var(--mint); font-weight:bold; border-radius:5px; cursor:pointer; font-size:12px; padding:6px 10px; box-shadow:var(--shadow-sm); color:#14151a;">Buat PPTX</button></div>`; } div.innerHTML = `<div style="font-size:18px; font-weight:800; font-family:'Plus Jakarta Sans'; border-bottom:2px solid var(--ink); padding-bottom:8px; margin-bottom:12px;">${cleanTitle}</div><div style="white-space:pre-wrap; line-height:1.6;">${body}</div>${tombol}`; } else { div.textContent = m.text; } log.appendChild(div); }); log.scrollTop = log.scrollHeight; }
 function clearChat(){ chatHistory = []; aiImageData = null; renderChat(); document.getElementById('aiImageContainer').style.display = 'none'; }
 function handleAiImage(e){ const file = e.target.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = () => { aiImageData = reader.result; document.getElementById('aiImgPreview').src = aiImageData; document.getElementById('aiImageContainer').style.display = 'block'; }; reader.readAsDataURL(file); }
 function removeAiImage(){ aiImageData = null; document.getElementById('aiImageContainer').style.display = 'none'; document.getElementById('aiImageInput').value = ''; }
 
+function dataURLtoFile(dataUrl, filename) {
+  const parts = dataUrl.split(',');
+  const mime = parts[0].match(/:(.*?);/)[1];
+  const binary = atob(parts[1]);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  return new File([bytes], filename, { type: mime });
+}
+
 async function sendAI() {
   const input = document.getElementById('aiInput');
   const text = input.value.trim();
-  if(!text) return;
-  chatHistory.push({role:'user', text});
+    if (!text && !aiImageData) return;
+
+  const sentImage = aiImageData;
+  chatHistory.push({role:'user', text, image:sentImage});
   input.value = '';
+  aiImageData = null;
+  const imageContainer = document.getElementById('aiImageContainer');
+  if (imageContainer) imageContainer.style.display = 'none';
+  const imageInput = document.getElementById('aiImageInput');
+  if (imageInput) imageInput.value = '';
   renderChat();
 
   const log = document.getElementById('chatLog');
@@ -1217,34 +1474,52 @@ async function sendAI() {
 
     let messages = [
       { role: 'system', content: systemPrompt },
-      ...chatHistory.slice(0, -1).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
-      { role: 'user', content: text }
+      ...chatHistory.slice(0, -1).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
     ];
 
     let replyText = '';
 
-    // Free AI API (no key / no credit) — ganti Puter yang habis kredit
-    const res = await fetch('https://api.freeapiai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'free-ai',
-        messages: messages,
-        temperature: 0.7,
-        max_tokens: 2048
-      })
-    });
+    if (sentImage) {
+      if (!window.puter?.ai?.chat) {
+        throw new Error('Layanan AI vision belum tersedia. Coba muat ulang halaman.');
+      }
 
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.error?.message || ('HTTP ' + res.status + ' - Coba lagi nanti'));
-    }
+      const response = await puter.ai.chat(
+        text || 'Tolong jelaskan isi gambar ini.',
+        dataURLtoFile(sentImage, 'gambar-user.jpg'),
+        false,
+        { model: 'gpt-5.4-nano' }
+      );
 
-    const data = await res.json();
-    if (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) {
-      replyText = data.choices[0].message.content;
+      replyText =
+        response?.message?.content ||
+        response?.text ||
+        (typeof response === 'string' ? response : '');
+
+      if (!replyText) throw new Error('AI tidak mengembalikan jawaban dari gambar.');
     } else {
-      throw new Error('Balasan AI kosong atau format tidak dikenali');
+      const res = await fetch('https://api.freeapiai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'free-ai',
+          messages: messages,
+          temperature: 0.7,
+          max_tokens: 2048
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error?.message || ('HTTP ' + res.status + ' - Coba lagi nanti'));
+      }
+
+      const data = await res.json();
+      if (data.choices?.[0]?.message?.content) {
+        replyText = data.choices[0].message.content;
+      } else {
+        throw new Error('Balasan AI kosong atau format tidak dikenali');
+      }
     }
 
     chatHistory.push({role:'ai', text: replyText});
