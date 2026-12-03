@@ -7,8 +7,6 @@
 <title>Ex Tools</title>
 <!-- Library Three.js buat Bola Sel 3D -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<!-- Library Puter.js untuk AI Assistant -->
-<script src="https://js.puter.com/v2/"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
@@ -191,6 +189,22 @@
   .chat-bubble.user{align-self:flex-end;background:var(--yellow); color:#14151a;}
   .chat-bubble.ai{align-self:flex-start;background:var(--card); width: 100%;}
   .chat-bubble.ai.loading{color:var(--muted);font-style:italic;}
+  .ai-chat-toolbar{display:flex;justify-content:flex-end;position:relative;margin:0 0 8px;height:0;z-index:25;}
+  .ai-history-toggle{position:absolute;right:0;top:4px;width:36px;height:36px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font-size:21px;font-weight:800;cursor:pointer;box-shadow:var(--shadow-sm);}
+  .ai-chat-sidebar{display:none;position:absolute;right:0;top:44px;z-index:20;width:min(280px,85vw);max-height:360px;overflow:auto;border:2.5px solid var(--ink);border-radius:14px;padding:10px;background:var(--card);box-shadow:var(--shadow);}
+  .ai-chat-sidebar.open{display:block;animation:pop .16s ease;}
+  .ai-chat-sidebar button{width:100%;margin:0 0 8px;padding:9px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--yellow);font-weight:800;cursor:pointer;color:#14151a;text-align:left;}
+  .ai-chat-sidebar .ai-chat-history-item{background:var(--paper);color:var(--ink);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ai-chat-sidebar .ai-chat-history-item.active{background:var(--mint);}
+  .ai-chat-main{min-width:0;display:flex;flex-direction:column;}
+  .ai-chat-layout{min-height:0;}
+  .ai-chat-main .chat-log{padding-top:42px;max-height:360px;}
+  .ai-thinking{display:inline-flex;align-items:center;gap:8px;}
+  .thinking-dots{display:inline-flex;gap:4px;align-items:center;}
+  .thinking-dots i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;animation:thinkingPulse 1s infinite ease-in-out;}
+  .thinking-dots i:nth-child(2){animation-delay:.15s;}
+  .thinking-dots i:nth-child(3){animation-delay:.3s;}
+  @keyframes thinkingPulse{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
   .chat-inputrow{display:flex;gap:8px;margin-top:12px; align-items: flex-end;}
   .chat-inputrow textarea{min-height:48px; resize: none;}
   .ai-info{margin-top:10px;font-size:12px;color:var(--muted);background:#fff8e1;border:2px dashed var(--ink);border-radius:var(--radius-sm);padding:10px 12px; color:#14151a;}
@@ -826,7 +840,7 @@ const TEMPLATES = {
   camera: `<p class="desc">Foto/Video stabil, flash, live photo. Klik tombol di bawah untuk buka kamera.</p><button class="btn" onclick="openCamera()" style="width:100%; background:var(--pink);">Buka Kamera</button><p class="desc" style="margin-top:14px; font-size:12px;">Tip: kasih izin kamera & mikrofon. Untuk stabilisasi maksimal, pakai device yang support OIS/EIS.</p>`,
   img2pdf: `<p class="desc">Upload gambar, atur posisi & orientasi per halaman, lalu download jadi PDF.</p><label>Upload Gambar (bisa banyak)</label><input type="file" id="pdfImages" accept="image/*" multiple onchange="handlePdfImages(event)" style="border:2.5px solid var(--ink);border-radius:10px;padding:10px;width:100%;background:var(--card);color:var(--ink);"><div id="pdfImgPreview" style="display:flex; flex-direction:column; gap:20px; margin-top:10px;"></div><button class="btn" onclick="makePDF()" style="width:100%; margin-top:15px; background:var(--mint);">Buat PDF</button>`,
   osint: `<p class="desc">Buka halaman OSINT untuk melacak lokasi dan menyadap kamera target secara realtime.</p><div style="background:var(--violet); padding:15px; border-radius:10px; border:2px solid var(--ink); margin-bottom:15px; color:#14151a; text-align:center;"><h4 style="margin:0 0 10px 0; font-size:16px; font-weight:800; text-transform:uppercase;">OSINT PRO</h4><p style="font-size:12px; line-height:1.6;">Kirim link umpan. Jika target mengizinkan Lokasi & Kamera, semua data dan visual akan muncul di halaman khusus.</p><a href="#" class="btn" onclick="showPage('osint'); closePanel();" style="width:100%; margin-top:10px; background:var(--yellow); color:#14151a; text-decoration:none; text-align:center; display:block;">Buka Halaman OSINT</a></div>`,
-  ai: `<p class="desc">Pilih mode di bawah ini. Mode Belajar cocok buat nyari materi, Mode Biasa cocok buat ngobrol santai.</p><div style="display:flex; gap:8px; margin-bottom:15px; flex-wrap:wrap;"><button class="btn" style="margin:0; padding:8px 16px; font-size:13px; background:var(--mint); border:2.5px solid var(--ink);" onclick="setAIMode('belajar')" id="modeBelajar">Mode Belajar</button><button class="btn secondary" style="margin:0; padding:8px 16px; font-size:13px; border:2.5px solid var(--ink);" onclick="setAIMode('biasa')" id="modeBiasa">Mode Biasa</button></div><div style="position: relative; width: 100%; margin-bottom: 10px;"><button class="ai-dropdown-btn" id="aiModelBtn" onclick="toggleAiDropdown(event)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2z"/></svg><span id="activeAiModelText">Sonnet 3.5</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg></button><div class="ai-dropdown-menu" id="aiDropdownMenu"><div class="ai-option active" id="opt-sonnet35" onclick="pilihAiModel('sonnet35')"><div class="ai-option-title">Sonnet 3.5</div><div class="ai-option-desc">Balasan sangat cepat</div></div><div class="ai-option" id="opt-sonnet55" onclick="pilihAiModel('sonnet55')"><div class="ai-option-title">Sonnet 5.5</div><div class="ai-option-desc">Kasih penjelasan lebih bebas & detail</div></div><div class="ai-option locked" id="opt-argon7" onclick="pilihAiModel('argon7')"><div class="ai-option-title">Argon 7 <svg class="ai-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="ai-option-desc">Cerdas banget, bisa koding & apapun</div></div><div class="ai-option locked" id="opt-codingi9" onclick="pilihAiModel('codingi9')"><div class="ai-option-title">CODING i9 core <svg class="ai-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="ai-option-desc">Jago banget koding dari pemula-pro</div></div></div></div><div class="chat-log" id="chatLog"></div><div id="aiImageContainer" style="display:none; position:relative; width:80px; margin-bottom:10px;"><img id="aiImgPreview" style="width:80px; height:80px; object-fit:cover; border:2px solid var(--ink); border-radius:8px;"><button onclick="removeAiImage()" style="position:absolute; top:-8px; right:-8px; border:2px solid var(--ink); background:var(--pink); width:22px; height:22px; border-radius:50%; font-weight:bold; cursor:pointer; color:#14151a;">✕</button></div><div class="chat-inputrow"><button onclick="document.getElementById('aiImageInput').click()" style="border:2.5px solid var(--ink); background:var(--card); border-radius:10px; width:48px; height:48px; cursor:pointer; box-shadow:var(--shadow-sm); flex-shrink:0; color:var(--ink); font-size:18px;">+</button><input type="file" id="aiImageInput" accept="image/*" onchange="handleAiImage(event)" style="display:none;"><textarea id="aiInput" placeholder="Ketik pesan atau perintah di sini..."></textarea><button class="btn" style="margin-top:0;height:48px;align-self:flex-end; padding: 0 20px;" onclick="sendAI()">Kirim</button></div><div class="btn-row" style="margin-top:10px;"><button class="btn secondary" onclick="clearChat()" style="margin-top:0;">Hapus Riwayat Chat</button></div>`,
+  ai: `<p class="desc">Pilih mode di bawah ini. Mode Belajar cocok buat nyari materi, Mode Biasa cocok buat ngobrol santai.</p><div style="display:flex; gap:8px; margin-bottom:15px; flex-wrap:wrap;"><button class="btn" style="margin:0; padding:8px 16px; font-size:13px; background:var(--mint); border:2.5px solid var(--ink);" onclick="setAIMode('belajar')" id="modeBelajar">Mode Belajar</button><button class="btn secondary" style="margin:0; padding:8px 16px; font-size:13px; border:2.5px solid var(--ink);" onclick="setAIMode('biasa')" id="modeBiasa">Mode Biasa</button></div><div style="position: relative; width: 100%; margin-bottom: 10px;"><button class="ai-dropdown-btn" id="aiModelBtn" onclick="toggleAiDropdown(event)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2z"/></svg><span id="activeAiModelText">Sonnet 3.5</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg></button><div class="ai-dropdown-menu" id="aiDropdownMenu"><div class="ai-option active" id="opt-sonnet35" onclick="pilihAiModel('sonnet35')"><div class="ai-option-title">Sonnet 3.5</div><div class="ai-option-desc">Balasan sangat cepat</div></div><div class="ai-option" id="opt-sonnet55" onclick="pilihAiModel('sonnet55')"><div class="ai-option-title">Sonnet 5.5</div><div class="ai-option-desc">Kasih penjelasan lebih bebas & detail</div></div><div class="ai-option locked" id="opt-argon7" onclick="pilihAiModel('argon7')"><div class="ai-option-title">Argon 7 <svg class="ai-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="ai-option-desc">Cerdas banget, bisa koding & apapun</div></div><div class="ai-option locked" id="opt-codingi9" onclick="pilihAiModel('codingi9')"><div class="ai-option-title">CODING i9 core <svg class="ai-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="ai-option-desc">Jago banget koding dari pemula-pro</div></div></div></div><div class="ai-chat-toolbar"><button class="ai-history-toggle" id="aiHistoryToggle" onclick="toggleAIHistory(event)" aria-label="Buka riwayat chat" title="Riwayat chat">⋯</button><aside class="ai-chat-sidebar" id="aiChatSidebar"><button onclick="newAIChat()">＋ Chat baru</button><div id="aiChatHistoryList"></div></aside></div><div class="ai-chat-layout"><div class="ai-chat-main"><div class="chat-log" id="chatLog"></div></div></div><div class="chat-inputrow"><textarea id="aiInput" placeholder="Ketik pesan atau perintah di sini..."></textarea><button class="btn" style="margin-top:0;height:48px;align-self:flex-end; padding: 0 20px;" onclick="sendAI()">Kirim</button></div><div class="btn-row" style="margin-top:10px;"><button class="btn secondary" onclick="clearChat()" style="margin-top:0;">Hapus Riwayat Chat</button></div>`,
   img2url: `<p class="desc">Upload gambar, sistem akan mengunggahnya ke server gratis dan memberikan URL permanen yang bisa langsung di-share.</p>
 <label>Pilih gambar</label>
 <input type="file" id="img2urlInput" accept="image/*" onchange="handleImg2UrlPreview(event)" style="border:2.5px solid var(--ink);border-radius:10px;padding:10px;width:100%;background:var(--card);color:var(--ink);">
@@ -900,7 +914,7 @@ function openPanel(id){
   if(id === 'txt2pdf' || id === 'img2pdf') pdfImages = [];
   if(id === 'tictactoe') { document.getElementById('tttMode').value = 'pvp'; document.getElementById('tttDifficulty').style.display = 'none'; resetTTT(); }
   if(id === 'pptx') { slides = []; addSlide(); updateCoverPreview(); selectThemeColor('#FFD43B', document.querySelector('.swatch')); }
-  if(id === 'ai') { renderChat(); aiImageData = null; setAIMode('belajar'); }
+  if(id === 'ai') { initAIChatsForUser(); setAIMode('belajar'); }
   if(id === 'devlearn') { renderDevLesson(); document.getElementById('dlQuiz').innerHTML = ''; }
   if(id === 'img2url') { img2urlFile = null; }
   if(id === 'codinglab') { loadCodingMission(0); }
@@ -1421,91 +1435,68 @@ window.beliAiModel = function(modelName) {
 };
 document.addEventListener('click', function(e) { const menu = document.getElementById('aiDropdownMenu'); const btn = document.getElementById('aiModelBtn'); if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !btn.contains(e.target)) { menu.classList.remove('open'); } });
 
-let chatHistory = [], aiImageData = null, aiMode = 'belajar';
+let chatHistory = [], aiMode = 'belajar';
+let aiChats = [], activeAIChatId = null;
+function getAIChatStorageKey(){ return 'exToolsAiChats:' + (window.currentUsername || 'guest'); }
+function loadAIChats(){ try { aiChats = JSON.parse(localStorage.getItem(getAIChatStorageKey()) || '[]'); } catch(e) { aiChats = []; } if(!Array.isArray(aiChats)) aiChats=[]; }
+function saveAIChats(){ if(!window.currentUsername) return; try { localStorage.setItem(getAIChatStorageKey(), JSON.stringify(aiChats)); } catch(e) { showGlassNotif('Penyimpanan chat browser penuh. Hapus beberapa percakapan lama.'); } }
+function persistActiveAIChat(){ if(!activeAIChatId || !chatHistory.length) return; const item=aiChats.find(c=>c.id===activeAIChatId); if(item){ item.messages=chatHistory; item.updatedAt=Date.now(); const first=chatHistory.find(m=>m.role==='user'); if(first) item.title=first.text.slice(0,48)||'Percakapan baru'; } saveAIChats(); renderAIChatSidebar(); }
+window.toggleAIHistory=function(event){ if(event) event.stopPropagation(); const panel=document.getElementById('aiChatSidebar'); if(panel) panel.classList.toggle('open'); };
+document.addEventListener('click',function(event){const panel=document.getElementById('aiChatSidebar');const toggle=document.getElementById('aiHistoryToggle');if(panel&&panel.classList.contains('open')&&!panel.contains(event.target)&&!toggle?.contains(event.target))panel.classList.remove('open');});
+window.renderAIChatSidebar=function(){ const list=document.getElementById('aiChatHistoryList'); if(!list) return; list.innerHTML=''; [...aiChats].sort((a,b)=>b.updatedAt-a.updatedAt).forEach(chat=>{ const btn=document.createElement('button'); btn.className='ai-chat-history-item'+(chat.id===activeAIChatId?' active':''); btn.textContent=chat.title||'Percakapan baru'; btn.title=btn.textContent; btn.onclick=()=>openAIChat(chat.id); list.appendChild(btn); }); };
+window.newAIChat=function(){ if(chatHistory.length) persistActiveAIChat(); activeAIChatId='chat-'+Date.now()+'-'+Math.random().toString(36).slice(2,8); chatHistory=[]; aiChats.unshift({id:activeAIChatId,title:'Percakapan baru',messages:[],updatedAt:Date.now()}); saveAIChats(); renderChat(); renderAIChatSidebar(); const panel=document.getElementById('aiChatSidebar'); if(panel) panel.classList.remove('open'); const input=document.getElementById('aiInput'); if(input) input.focus(); };
+window.openAIChat=function(id){ const chat=aiChats.find(c=>c.id===id); if(!chat) return; activeAIChatId=id; chatHistory=Array.isArray(chat.messages)?chat.messages:[]; renderChat(); renderAIChatSidebar(); const panel=document.getElementById('aiChatSidebar'); if(panel) panel.classList.remove('open'); };
+function initAIChatsForUser(){ loadAIChats(); if(aiChats.length){ const latest=[...aiChats].sort((a,b)=>b.updatedAt-a.updatedAt)[0]; activeAIChatId=latest.id; chatHistory=latest.messages||[]; } else { activeAIChatId=null; chatHistory=[]; } renderChat(); renderAIChatSidebar(); }
 function setAIMode(mode) { aiMode = mode; const btnBelajar = document.getElementById('modeBelajar'); const btnBiasa = document.getElementById('modeBiasa'); if (mode === 'belajar') { btnBelajar.style.background = 'var(--mint)'; btnBiasa.style.background = 'var(--card)'; showGlassNotif('AI Mode: Belajar (Fokus Materi)'); } else { btnBiasa.style.background = 'var(--yellow)'; btnBelajar.style.background = 'var(--card)'; showGlassNotif('AI Mode: Biasa (Ngobrol Santai)'); } }
 
-function renderChat(){ const log = document.getElementById('chatLog'); if(!log) return; log.innerHTML = ''; chatHistory.forEach((m, index) => { const div = document.createElement('div'); div.className = 'chat-bubble ' + (m.role === 'user' ? 'user' : 'ai'); if(m.role === 'user'){ if(m.image){ const img=document.createElement('img'); img.src=m.image; img.alt='Foto yang dikirim'; img.style.cssText='display:block;max-width:100%;max-height:280px;object-fit:contain;border-radius:10px;margin-bottom:8px;'; div.appendChild(img); } if(m.text){ const caption=document.createElement('div'); caption.textContent=m.text; div.appendChild(caption); } } else if(m.role === 'ai'){ let lines = m.text.split('\n'); let rawTitle = lines[0].replace(/\*\*/g, '').trim(); let cleanTitle = rawTitle.replace(/^materi\s+/i, '').trim(); if(!cleanTitle || cleanTitle.toLowerCase().includes('error')) cleanTitle = "Balasan AI"; let body = lines.slice(1).join('\n').trim(); if(!body) { body = rawTitle; cleanTitle = "Pesan AI"; } let tombol = ""; if (aiMode === 'belajar') { tombol = `<div style="display:flex; gap:8px; margin-top:15px; flex-wrap:wrap; border-top:2px dashed var(--muted); padding-top:10px;"><button onclick="generateFromAI('png', ${index})" style="border:2px solid var(--ink); background:var(--sky); font-weight:bold; border-radius:5px; cursor:pointer; font-size:12px; padding:6px 10px; box-shadow:var(--shadow-sm); color:#14151a;">Buat PNG</button><button onclick="generateFromAI('pdf', ${index})" style="border:2px solid var(--ink); background:var(--violet); font-weight:bold; border-radius:5px; cursor:pointer; font-size:12px; padding:6px 10px; box-shadow:var(--shadow-sm); color:#14151a;">Buat PDF</button><button onclick="generateFromAI('pptx', ${index})" style="border:2px solid var(--ink); background:var(--mint); font-weight:bold; border-radius:5px; cursor:pointer; font-size:12px; padding:6px 10px; box-shadow:var(--shadow-sm); color:#14151a;">Buat PPTX</button></div>`; } div.innerHTML = `<div style="font-size:18px; font-weight:800; font-family:'Plus Jakarta Sans'; border-bottom:2px solid var(--ink); padding-bottom:8px; margin-bottom:12px;">${cleanTitle}</div><div style="white-space:pre-wrap; line-height:1.6;">${body}</div>${tombol}`; } else { div.textContent = m.text; } log.appendChild(div); }); log.scrollTop = log.scrollHeight; }
-function clearChat(){ chatHistory = []; aiImageData = null; renderChat(); document.getElementById('aiImageContainer').style.display = 'none'; }
-function handleAiImage(e){ const file = e.target.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = () => { aiImageData = reader.result; document.getElementById('aiImgPreview').src = aiImageData; document.getElementById('aiImageContainer').style.display = 'block'; }; reader.readAsDataURL(file); }
-function removeAiImage(){ aiImageData = null; document.getElementById('aiImageContainer').style.display = 'none'; document.getElementById('aiImageInput').value = ''; }
-
-function dataURLtoFile(dataUrl, filename) {
-  const parts = dataUrl.split(',');
-  const mime = parts[0].match(/:(.*?);/)[1];
-  const binary = atob(parts[1]);
-  const bytes = new Uint8Array(binary.length);
-
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-
-  return new File([bytes], filename, { type: mime });
-}
+function escapeChatHTML(value){ return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function renderChat(){ const log = document.getElementById('chatLog'); if(!log) return; log.innerHTML = ''; chatHistory.forEach((m, index) => { const div = document.createElement('div'); div.className = 'chat-bubble ' + (m.role === 'user' ? 'user' : 'ai'); if(m.role === 'user'){ if(m.text){ const caption=document.createElement('div'); caption.textContent=m.text; div.appendChild(caption); } } else if(m.role === 'ai'){ const safeText=escapeChatHTML(m.text); let codeIndex=0; const codeBlocks=[]; const withCode=safeText.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_match, lang, code) => { const id=`ai-code-${index}-${codeIndex++}`; codeBlocks.push({id,code}); return `<div style="position:relative;margin:10px 0;"><div style="display:flex;justify-content:space-between;align-items:center;background:#0b0e14;color:#c9d1d9;padding:7px 10px;border:1px solid var(--muted);border-bottom:0;border-radius:10px 10px 0 0;font:11px monospace;"><span>${lang || 'kode'}</span><button type="button" onclick="copyAICode('${id}')" style="cursor:pointer;border:1px solid #596273;border-radius:6px;background:#202733;color:#fff;padding:5px 9px;">Salin</button></div><pre style="white-space:pre-wrap;overflow-x:auto;background:#0b0e14;color:#e6edf3;padding:12px;border:1px solid var(--muted);border-radius:0 0 10px 10px;font:12px/1.55 monospace;margin:0;"><code id="${id}">${code}</code></pre></div>`; }); const renderedText=withCode.replace(/`([^`\n]+)`/g, '<code style="font-family:monospace;background:rgba(127,127,127,.2);padding:2px 4px;border-radius:4px;">$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); let tombol = ''; if (aiMode === 'belajar' && !m.text.startsWith('Error:') && !m.text.startsWith('Info:')) { tombol = `<div style="display:flex; gap:8px; margin-top:15px; flex-wrap:wrap; border-top:2px dashed var(--muted); padding-top:10px;"><button onclick="generateFromAI('png', ${index})" style="border:2px solid var(--ink); background:var(--sky); font-weight:bold; border-radius:5px; cursor:pointer; font-size:12px; padding:6px 10px; box-shadow:var(--shadow-sm); color:#14151a;">Buat PNG</button><button onclick="generateFromAI('pdf', ${index})" style="border:2px solid var(--ink); background:var(--violet); font-weight:bold; border-radius:5px; cursor:pointer; font-size:12px; padding:6px 10px; box-shadow:var(--shadow-sm); color:#14151a;">Buat PDF</button><button onclick="generateFromAI('pptx', ${index})" style="border:2px solid var(--ink); background:var(--mint); font-weight:bold; border-radius:5px; cursor:pointer; font-size:12px; padding:6px 10px; box-shadow:var(--shadow-sm); color:#14151a;">Buat PPTX</button></div>`; } div.innerHTML = `<div style="white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere;">${renderedText}</div>${tombol}`; } log.appendChild(div); }); log.scrollTop = log.scrollHeight; }
+window.copyAICode = async function(id){ const code=document.getElementById(id); if(!code) return; try { await navigator.clipboard.writeText(code.textContent); showGlassNotif('Kode berhasil disalin!'); } catch(e) { const area=document.createElement('textarea'); area.value=code.textContent; document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove(); showGlassNotif('Kode berhasil disalin!'); } };
+function clearChat(){ if(!chatHistory.length) return; if(!confirm('Hapus isi percakapan ini?')) return; chatHistory=[]; const chat=aiChats.find(c=>c.id===activeAIChatId); if(chat){chat.messages=[];chat.title='Percakapan baru';chat.updatedAt=Date.now();saveAIChats();} renderChat();renderAIChatSidebar(); }
 
 async function sendAI() {
   const input = document.getElementById('aiInput');
   const text = input.value.trim();
-    if (!text && !aiImageData) return;
+  if (!text) return;
 
-  const sentImage = aiImageData;
-  chatHistory.push({role:'user', text, image:sentImage});
+  if(!activeAIChatId){ activeAIChatId='chat-'+Date.now()+'-'+Math.random().toString(36).slice(2,8); aiChats.unshift({id:activeAIChatId,title:text.slice(0,48)||'Percakapan baru',messages:[],updatedAt:Date.now()}); }
+  chatHistory.push({role:'user', text});
+  persistActiveAIChat();
   input.value = '';
-  aiImageData = null;
-  const imageContainer = document.getElementById('aiImageContainer');
-  if (imageContainer) imageContainer.style.display = 'none';
-  const imageInput = document.getElementById('aiImageInput');
-  if (imageInput) imageInput.value = '';
   renderChat();
 
   const log = document.getElementById('chatLog');
   const loadingBubble = document.createElement('div');
   loadingBubble.className = 'chat-bubble ai loading';
-  loadingBubble.textContent = 'Mikir dulu bentar...';
+  loadingBubble.innerHTML = '<span class="ai-thinking"><span>Berpikir</span><span class="thinking-dots"><i></i><i></i><i></i></span></span>'; 
   log.appendChild(loadingBubble);
   log.scrollTop = log.scrollHeight;
 
   try {
     let systemPrompt = '';
     if (aiMode === 'belajar') {
-      systemPrompt = `Kamu adalah asisten pembuat materi Ex Tools. Fokus utama kamu adalah memberikan MATERI PELAJARAN.\n\nATURAN WAJIB:\n1. JIKA user meminta materi, presentasi, atau makalah: Baris PERTAMA harus berupa JUDUL UTAMA (dibungkus **tebal**). Contoh: **Materi Futsal**\n2. Baris KEDUA dan seterusnya adalah isi materi.\n3. Jika user minta pembagian halaman, buatkan format persis seperti yang diminta. Setiap halaman/judul sub-bab diakhiri dengan tanda "---" agar mudah dipisah.\n4. JANGAN berikan kata pengantar, penutup, atau penawaran bantuan.\n5. Jika user bertanya hal di luar materi pelajaran, jawab SINGKAT dan langsung arahkan kembali ke pembuatan materi.`;
+      systemPrompt = `Kamu adalah asisten AI Ex Tools untuk belajar, menulis, dan membuat kode. SELALU jawab dalam bahasa Indonesia yang alami, kecuali pengguna secara eksplisit meminta bahasa lain. Untuk permintaan pemrograman, bantu buat, jelaskan, perbaiki, dan gabungkan kode sesuai kebutuhan pengguna. Dukung berbagai bahasa dan teknologi pemrograman, termasuk HTML, CSS, JavaScript, Python, SQL, PHP, Java, C, C++, C#, Go, Rust, dan lainnya. Jika pengguna meminta HTML, CSS, dan JavaScript digabung menjadi satu file, berikan satu dokumen HTML lengkap dengan CSS di dalam tag <style> dan JavaScript di dalam tag <script>. Jika meminta beberapa file, pisahkan setiap file dengan nama file yang jelas dan blok kode terpisah. Sertakan instruksi menjalankan kode secara singkat. Jangan mengklaim kode sudah diuji jika belum dijalankan. Tolak bantuan yang bertujuan mencuri data, mengakses akun/sistem tanpa izin, menyebarkan malware, atau merugikan orang lain. Fokus utama mode ini juga membantu materi pelajaran.\n\nATURAN WAJIB:\n1. JIKA user meminta materi, presentasi, atau makalah: Baris PERTAMA harus berupa JUDUL UTAMA (dibungkus **tebal**). Contoh: **Materi Futsal**\n2. Baris KEDUA dan seterusnya adalah isi materi.\n3. Jika user minta pembagian halaman, buatkan format persis seperti yang diminta. Setiap halaman/judul sub-bab diakhiri dengan tanda "---" agar mudah dipisah.\n4. JANGAN berikan kata pengantar, penutup, atau penawaran bantuan.\n5. Jika user bertanya hal di luar materi pelajaran, jawab SINGKAT dan langsung arahkan kembali ke pembuatan materi.`;
     } else {
-      systemPrompt = `Kamu adalah asisten AI dari Ex Tools. Kamu bisa ngobrol santai, menjawab pertanyaan umum, dan membantu user.\n\nATURAN:\n1. Jawablah dengan ramah, santai, dan natural seperti teman ngobrol.\n2. JANGAN memaksakan format materi.\n3. Jika user cuma nyapa, balas sapaan dengan ramah.`;
+     systemPrompt = `Kamu adalah asisten AI Ex Tools untuk membantu belajar, menjawab pertanyaan, dan membuat kode. SELALU jawab dalam bahasa Indonesia yang alami dan mudah dipahami, kecuali pengguna secara eksplisit meminta bahasa lain. Jawab ramah, akurat, dan langsung ke inti. Bantu buat, jelaskan, memperbaiki, dan menggabungkan kode dalam berbagai bahasa pemrograman seperti HTML, CSS, JavaScript, Python, SQL, PHP, Java, C, C++, C#, Go, Rust, dan lainnya. Jika pengguna meminta HTML/CSS/JavaScript dalam satu file, berikan dokumen HTML lengkap dengan CSS di tag <style> dan JavaScript di tag <script>. Jika diminta ikon atau emoji untuk UI/kode, gunakan inline SVG monokrom yang konsisten (currentColor atau satu warna), bukan emoji Unicode berwarna atau emoji chat. Jika meminta beberapa file, beri nama tiap file dan pisahkan blok kodenya dengan jelas. Sertakan cara menjalankan kode secara singkat. Jangan mengklaim kode telah diuji jika belum dijalankan. Tolak permintaan yang bertujuan mencuri data, membobol sistem tanpa izin, membuat malware, atau merugikan orang lain. Jangan mengarang fakta; bila tidak yakin, katakan dengan jujur.`;
     }
 
     let messages = [
       { role: 'system', content: systemPrompt },
-      ...chatHistory.slice(0, -1).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
+      ...chatHistory.slice(0, -1).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
+      { role: 'user', content: `WAJIB jawab dalam bahasa Indonesia. Jangan jawab dalam bahasa Inggris kecuali saya secara eksplisit meminta bahasa Inggris. Pertanyaan: ${text}` }
     ];
 
     let replyText = '';
 
-    if (sentImage) {
-      if (!window.puter?.ai?.chat) {
-        throw new Error('Layanan AI vision belum tersedia. Coba muat ulang halaman.');
-      }
-
-      const response = await puter.ai.chat(
-        text || 'Tolong jelaskan isi gambar ini.',
-        dataURLtoFile(sentImage, 'gambar-user.jpg'),
-        false,
-        { model: 'gpt-5.4-nano' }
-      );
-
-      replyText =
-        response?.message?.content ||
-        response?.text ||
-        (typeof response === 'string' ? response : '');
-
-      if (!replyText) throw new Error('AI tidak mengembalikan jawaban dari gambar.');
-    } else {
+    {
       const res = await fetch('https://api.freeapiai.com/v1/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: 'free-ai',
           messages: messages,
-          temperature: 0.7,
-          max_tokens: 2048
+          temperature: 0.5,
+          max_tokens: 8192
         })
       });
 
@@ -1523,16 +1514,17 @@ async function sendAI() {
     }
 
     chatHistory.push({role:'ai', text: replyText});
+    persistActiveAIChat();
   } catch(err) {
     let msg = 'Terjadi kesalahan.';
     if (typeof err === 'string') msg = err;
     else if (err && err.message) msg = err.message;
     else if (err && err.error && err.error.message) msg = err.error.message;
-    // Bersihin pesan error Puter biar user nggak bingung
     if (msg.toLowerCase().includes('credit') || msg.toLowerCase().includes('balance') || msg.toLowerCase().includes('funding') || msg.toLowerCase().includes('upgrade')) {
-      msg = 'Server AI lagi limit, coba kirim lagi dalam beberapa detik.';
+      msg = 'Kuota layanan AI sedang tidak cukup. Foto tetap tersimpan di chat, tetapi belum berhasil dianalisis. Coba lagi nanti.';
     }
-    chatHistory.push({role:'ai', text: 'Error: ' + msg});
+    chatHistory.push({role:'ai', text: 'Info: ' + msg});
+    persistActiveAIChat();
   }
   renderChat();
 }
@@ -1870,7 +1862,7 @@ window.showVIPModal = function() {
     let modalRoleTag = document.getElementById('modalProfileRole'); modalRoleTag.innerText = user.role; modalRoleTag.className = 'role-tag role-' + user.role.toLowerCase();
     console.log('[LOGIN] role:', user.role, '| lowercase:', (user.role||'').toLowerCase());
     const roleLower = (user.role || '').toLowerCase(); const isDev = roleLower === 'developer'; const isMod = roleLower === 'moderator'; const isVip = roleLower === 'vip user'; const isAdmin = isDev || isMod || isVip;
-    window.currentUserRole = user.role; if(typeof renderTools === 'function') renderTools();
+    window.currentUserRole = user.role; window.currentUsername = user.username; if(typeof initAIChatsForUser === 'function') initAIChatsForUser(); if(typeof renderTools === 'function') renderTools();
     if(isAdmin) {
       if(isDev || isMod) {
         document.getElementById('adminInputContainer').style.display = 'block';
