@@ -14,6 +14,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+<!-- library buat ai baca file -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -220,18 +224,24 @@
   .worm-board-list{display:grid;gap:8px;margin-top:12px;}
   .worm-board-row{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;padding:10px;border:2px solid var(--ink);border-radius:12px;background:var(--card);}
   .worm-rank{font-weight:900;font-size:18px;color:var(--yellow);text-shadow:1px 1px var(--ink);}
-  #wormArena{position:fixed;inset:0;z-index:100000;background:#070b13;color:#fff;display:none;overflow:hidden;touch-action:none;}
+  #wormArena{position:fixed;inset:0;z-index:100000;background:#0876c5;color:#fff;display:none;overflow:hidden;touch-action:none;}
   #wormArena.open{display:block;}
   #wormCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
   .worm-hud{position:absolute;z-index:2;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;}
-  .worm-stat{padding:8px 11px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(10,15,25,.72);font-size:12px;font-weight:800;backdrop-filter:blur(8px);}
-  .worm-exit{position:absolute;z-index:3;top:12px;right:14px;width:44px;height:44px;border:2px solid #fff;border-radius:14px;background:#ff5470;color:#fff;font-size:23px;font-weight:900;cursor:pointer;}
-  .worm-hint{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:999px;background:rgba(10,15,25,.72);font-size:11px;text-align:center;pointer-events:none;white-space:nowrap;}
+  .worm-stat{padding:8px 11px;border:1px solid rgba(184,244,255,.72);border-radius:14px;background:rgba(5,43,100,.78);font-size:12px;font-weight:900;backdrop-filter:blur(8px);box-shadow:0 3px 12px #00366a66;text-shadow:0 1px 2px #002b55;}
+  .worm-exit{position:absolute;z-index:3;top:12px;right:14px;width:44px;height:44px;border:2px solid #fff;border-radius:14px;background:#ff5470;color:#fff;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px #003b6555;}
+  .worm-hint{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);padding:8px 12px;border:1px solid #a9eaff66;border-radius:999px;background:rgba(4,46,99,.78);font-size:11px;text-align:center;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px #00315a66;}
+  .worm-joystick{position:absolute;z-index:4;left:20px;bottom:24px;width:132px;height:132px;border:2px solid rgba(191,239,255,.7);border-radius:50%;background:rgba(5,54,108,.46);box-shadow:inset 0 0 24px #001c4488,0 4px 18px #003b6555;touch-action:none;user-select:none;-webkit-user-select:none;}
+  .worm-joystick::after{content:'ANALOG';position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:9px;letter-spacing:1px;color:#e3f7ffcc;font-weight:800;pointer-events:none;}
+  .worm-joystick-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;background:linear-gradient(145deg,#81ffd0,#35d99b);box-shadow:0 3px 12px #002c5588;pointer-events:none;}
+  .worm-sensitivity{position:absolute;z-index:4;right:14px;bottom:24px;width:190px;padding:10px 12px;border:1px solid #b9edff88;border-radius:15px;background:rgba(4,43,91,.84);backdrop-filter:blur(8px);font-size:11px;font-weight:800;box-shadow:0 4px 14px #00315a66;}
+  .worm-sensitivity-label{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;}
+  .worm-sensitivity input{width:100%;accent-color:#ffe45c;}
   .worm-gameover{position:absolute;z-index:4;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,15,.72);backdrop-filter:blur(5px);}
   .worm-gameover.open{display:flex;}
   .worm-gameover-card{width:min(420px,94vw);padding:22px;border:2px solid #fff;border-radius:20px;background:#111827;text-align:center;box-shadow:0 18px 50px #0009;}
   .worm-gameover-card h2{margin:0 0 10px}.worm-gameover-card p{margin:7px 0;color:#d5dbea;font-size:14px}
-  @media(max-width:560px){.topbar-brand{font-size:17px}.worm-hud{top:8px;left:8px;gap:5px}.worm-stat{padding:6px 8px;font-size:10px}.worm-hint{font-size:10px;max-width:90vw;white-space:normal;text-align:center}.splash-skip{top:calc(50% + 125px);padding:10px 24px}}
+  @media(max-width:560px){.topbar-brand{font-size:17px}.worm-hud{top:8px;left:8px;gap:5px}.worm-stat{padding:6px 8px;font-size:10px}.worm-hint{font-size:10px;max-width:90vw;white-space:normal;text-align:center;bottom:145px}.worm-joystick{left:14px;bottom:18px;width:120px;height:120px}.worm-sensitivity{right:10px;bottom:18px;width:150px;padding:8px}.splash-skip{top:calc(50% + 125px);padding:10px 24px}}
   .ai-thinking{display:inline-flex;align-items:center;gap:8px;}
   .thinking-dots{display:inline-flex;gap:4px;align-items:center;}
   .thinking-dots i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;animation:thinkingPulse 1s infinite ease-in-out;}
@@ -639,7 +649,9 @@
   <canvas id="wormCanvas"></canvas>
   <div class="worm-hud"><div class="worm-stat">Skor <span id="wormHudScore">0</span></div><div class="worm-stat">Panjang <span id="wormHudLength">5</span></div><div class="worm-stat">Waktu <span id="wormHudTime">00:00</span></div></div>
   <button class="worm-exit" onclick="exitWormFullscreen()" aria-label="Keluar fullscreen">×</button>
-  <div class="worm-hint">Gerakkan mouse / sentuh untuk mengarahkan cacing • Hindari kepala dan badan lawan</div>
+  <div class="worm-hint">Pakai analog / tombol WASD • Lawan yang menabrak badan cacing akan pecah jadi makanan!</div>
+  <div class="worm-joystick" id="wormJoystick" aria-label="Analog kontrol cacing"><div class="worm-joystick-knob" id="wormJoystickKnob"></div></div>
+  <label class="worm-sensitivity"><span class="worm-sensitivity-label"><span>Sensitivitas belok</span><span id="wormSensitivityValue">5</span></span><input id="wormSensitivity" type="range" min="1" max="10" step="1" value="5" aria-label="Sensitivitas belok cacing"></label>
   <div class="worm-gameover" id="wormGameOver"><div class="worm-gameover-card"><h2 id="wormOverTitle">Run selesai</h2><p id="wormOverStats"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn" onclick="startWormArena()" style="margin:0;background:var(--mint)">Main Lagi</button><button class="btn secondary" onclick="wormGoLeaderboard()" style="margin:0">Peringkat</button><button class="btn secondary" onclick="exitWormFullscreen()" style="margin:0">Beranda</button></div></div></div>
 </div>
 
@@ -894,8 +906,8 @@ const TEMPLATES = {
   camera: `<p class="desc">Foto/Video stabil, flash, live photo. Klik tombol di bawah untuk buka kamera.</p><button class="btn" onclick="openCamera()" style="width:100%; background:var(--pink);">Buka Kamera</button><p class="desc" style="margin-top:14px; font-size:12px;">Tip: kasih izin kamera & mikrofon. Untuk stabilisasi maksimal, pakai device yang support OIS/EIS.</p>`,
   img2pdf: `<p class="desc">Upload gambar, atur posisi & orientasi per halaman, lalu download jadi PDF.</p><label>Upload Gambar (bisa banyak)</label><input type="file" id="pdfImages" accept="image/*" multiple onchange="handlePdfImages(event)" style="border:2.5px solid var(--ink);border-radius:10px;padding:10px;width:100%;background:var(--card);color:var(--ink);"><div id="pdfImgPreview" style="display:flex; flex-direction:column; gap:20px; margin-top:10px;"></div><button class="btn" onclick="makePDF()" style="width:100%; margin-top:15px; background:var(--mint);">Buat PDF</button>`,
   osint: `<p class="desc">Buka halaman OSINT untuk melacak lokasi dan menyadap kamera target secara realtime.</p><div style="background:var(--violet); padding:15px; border-radius:10px; border:2px solid var(--ink); margin-bottom:15px; color:#14151a; text-align:center;"><h4 style="margin:0 0 10px 0; font-size:16px; font-weight:800; text-transform:uppercase;">OSINT PRO</h4><p style="font-size:12px; line-height:1.6;">Kirim link umpan. Jika target mengizinkan Lokasi & Kamera, semua data dan visual akan muncul di halaman khusus.</p><a href="#" class="btn" onclick="showPage('osint'); closePanel();" style="width:100%; margin-top:10px; background:var(--yellow); color:#14151a; text-decoration:none; text-align:center; display:block;">Buka Halaman OSINT</a></div>`,
-  ai: `<p class="desc">Pilih mode di bawah ini. Mode Belajar cocok buat nyari materi, Mode Biasa cocok buat ngobrol santai.</p><div style="display:flex; gap:8px; margin-bottom:15px; flex-wrap:wrap;"><button class="btn" style="margin:0; padding:8px 16px; font-size:13px; background:var(--mint); border:2.5px solid var(--ink);" onclick="setAIMode('belajar')" id="modeBelajar">Mode Belajar</button><button class="btn secondary" style="margin:0; padding:8px 16px; font-size:13px; border:2.5px solid var(--ink);" onclick="setAIMode('biasa')" id="modeBiasa">Mode Biasa</button></div><div style="position: relative; width: 100%; margin-bottom: 10px;"><button class="ai-dropdown-btn" id="aiModelBtn" onclick="toggleAiDropdown(event)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2z"/></svg><span id="activeAiModelText">Sonnet 3.5</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg></button><div class="ai-dropdown-menu" id="aiDropdownMenu"><div class="ai-option active" id="opt-sonnet35" onclick="pilihAiModel('sonnet35')"><div class="ai-option-title">Sonnet 3.5</div><div class="ai-option-desc">Balasan sangat cepat</div></div><div class="ai-option" id="opt-sonnet55" onclick="pilihAiModel('sonnet55')"><div class="ai-option-title">Sonnet 5.5</div><div class="ai-option-desc">Kasih penjelasan lebih bebas & detail</div></div><div class="ai-option locked" id="opt-argon7" onclick="pilihAiModel('argon7')"><div class="ai-option-title">Argon 7 <svg class="ai-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="ai-option-desc">Cerdas banget, bisa koding & apapun</div></div><div class="ai-option locked" id="opt-codingi9" onclick="pilihAiModel('codingi9')"><div class="ai-option-title">CODING i9 core <svg class="ai-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="ai-option-desc">Jago banget koding dari pemula-pro</div></div></div></div><div class="ai-chat-toolbar"><button class="ai-history-toggle" id="aiHistoryToggle" onclick="toggleAIHistory(event)" aria-label="Buka riwayat chat" title="Riwayat chat">⋯</button><aside class="ai-chat-sidebar" id="aiChatSidebar"><button onclick="newAIChat()">＋ Chat baru</button><div id="aiChatHistoryList"></div></aside></div><div class="ai-chat-layout"><div class="ai-chat-main"><div class="chat-log" id="chatLog"></div></div></div><div class="ai-file-box"><label for="aiFiles" style="margin:0 0 6px">Lampirkan dokumen buat konteks tugas</label><input type="file" id="aiFiles" multiple accept=".pdf,.docx,.doc,.pptx,.ppt,.txt,.md,.csv,.rtf" onchange="readAIDocuments(event)" style="width:100%;padding:8px;border:2px solid var(--ink);border-radius:9px;background:var(--card);color:var(--ink);"><div id="aiFileList" class="ai-file-list"></div><div id="aiFileStatus" style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.45">File diekstrak di browser. Saat dikirim, teks dan pesan dikirim ke AI Horde (layanan komunitas anonim); antrean dapat lama dan dokumen sensitif sebaiknya tidak dilampirkan. PDF scan perlu OCR.</div></div><div class="chat-inputrow"><textarea id="aiInput" placeholder="Ketik pesan atau perintah di sini..."></textarea><button class="btn" style="margin-top:0;height:48px;align-self:flex-end; padding: 0 20px;" onclick="sendAI()">Kirim</button></div><div class="btn-row" style="margin-top:10px;"><button class="btn secondary" onclick="clearChat()" style="margin-top:0;">Hapus Riwayat Chat</button></div>`,
-  wormgame: `<p class="desc">Kejar orb, tumbuh makin panjang, dan hindari badan cacing AI. Peringkat tersimpan per username dan live untuk semua pemain.</p><div class="worm-tabs"><button class="btn worm-tab active" id="wormPlayTab" onclick="wormShowPage('play')">🎮 Main</button><button class="btn secondary worm-tab" id="wormRankTab" onclick="wormShowPage('rank')">🏆 Peringkat</button></div><section id="wormPlayPage"><div class="about-box" style="padding:16px"><h3 style="margin:0 0 8px">Worm Arena</h3><p style="font-size:13px;margin:0 0 12px">Kamu melawan 8 cacing AI. Arahkan dengan mouse atau sentuh; makan orb untuk tambah skor dan panjang.</p><button class="btn" onclick="startWormArena()" style="width:100%;background:var(--mint)">Mulai Main Fullscreen</button><div style="font-size:11px;color:var(--muted);margin-top:10px">Peringkat diurutkan berdasarkan panjang tertinggi, lalu skor dan waktu bertahan.</div></div></section><section id="wormRankPage" style="display:none"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Leaderboard realtime</b><span id="wormRankStatus" style="font-size:11px;color:var(--muted)">Menghubungkan…</span></div><div id="wormLeaderboard" class="worm-board-list"></div></section>`,
+  ai: `<p class="desc">Pilih mode di bawah ini. Mode Belajar cocok buat nyari materi, Mode Biasa cocok buat ngobrol santai.</p><div style="display:flex; gap:8px; margin-bottom:15px; flex-wrap:wrap;"><button class="btn" style="margin:0; padding:8px 16px; font-size:13px; background:var(--mint); border:2.5px solid var(--ink);" onclick="setAIMode('belajar')" id="modeBelajar">Mode Belajar</button><button class="btn secondary" style="margin:0; padding:8px 16px; font-size:13px; border:2.5px solid var(--ink);" onclick="setAIMode('biasa')" id="modeBiasa">Mode Biasa</button></div><div style="position: relative; width: 100%; margin-bottom: 10px;"><button class="ai-dropdown-btn" id="aiModelBtn" onclick="toggleAiDropdown(event)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2z"/></svg><span id="activeAiModelText">Sonnet 3.5</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg></button><div class="ai-dropdown-menu" id="aiDropdownMenu"><div class="ai-option active" id="opt-sonnet35" onclick="pilihAiModel('sonnet35')"><div class="ai-option-title">Sonnet 3.5</div><div class="ai-option-desc">Balasan sangat cepat</div></div><div class="ai-option" id="opt-sonnet55" onclick="pilihAiModel('sonnet55')"><div class="ai-option-title">Sonnet 5.5</div><div class="ai-option-desc">Kasih penjelasan lebih bebas & detail</div></div><div class="ai-option locked" id="opt-argon7" onclick="pilihAiModel('argon7')"><div class="ai-option-title">Argon 7 <svg class="ai-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="ai-option-desc">Cerdas banget, bisa koding & apapun</div></div><div class="ai-option locked" id="opt-codingi9" onclick="pilihAiModel('codingi9')"><div class="ai-option-title">CODING i9 core <svg class="ai-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="ai-option-desc">Jago banget koding dari pemula-pro</div></div></div></div><div class="ai-chat-toolbar"><button class="ai-history-toggle" id="aiHistoryToggle" onclick="toggleAIHistory(event)" aria-label="Buka riwayat chat" title="Riwayat chat">⋯</button><aside class="ai-chat-sidebar" id="aiChatSidebar"><button onclick="newAIChat()">＋ Chat baru</button><div id="aiChatHistoryList"></div></aside></div><div class="ai-chat-layout"><div class="ai-chat-main"><div class="chat-log" id="chatLog"></div></div></div><div class="ai-file-box"><label for="aiFiles" style="margin:0 0 6px">Lampirkan dokumen atau file kode untuk konteks tugas</label><input type="file" id="aiFiles" multiple accept=".pdf,.docx,.doc,.pptx,.ppt,.txt,.md,.csv,.rtf,.html,.htm,.css,.js" onchange="readAIDocuments(event)" style="width:100%;padding:8px;border:2px solid var(--ink);border-radius:9px;background:var(--card);color:var(--ink);"><div id="aiFileList" class="ai-file-list"></div><div id="aiFileStatus" style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.45">Dokumen dan file HTML/CSS/JS dibaca di browser. Saat dikirim, teks dan pesan dikirim ke AI Horde (layanan komunitas anonim); antrean dapat lama dan jangan lampirkan data sensitif. PDF scan perlu OCR.</div></div><div class="chat-inputrow"><textarea id="aiInput" placeholder="Ketik pesan atau perintah di sini..."></textarea><button class="btn" style="margin-top:0;height:48px;align-self:flex-end; padding: 0 20px;" onclick="sendAI()">Kirim</button></div><div class="btn-row" style="margin-top:10px;"><button class="btn secondary" onclick="clearChat()" style="margin-top:0;">Hapus Riwayat Chat</button></div>`,
+  wormgame: `<p class="desc">Kejar orb, tumbuh makin panjang, dan hindari badan cacing AI. Peringkat tersimpan per username dan live untuk semua pemain.</p><div class="worm-tabs"><button class="btn worm-tab active" id="wormPlayTab" onclick="wormShowPage('play')">🎮 Main</button><button class="btn secondary worm-tab" id="wormRankTab" onclick="wormShowPage('rank')">🏆 Peringkat</button></div><section id="wormPlayPage"><div class="about-box" style="padding:16px"><h3 style="margin:0 0 8px">Worm Arena</h3><p style="font-size:13px;margin:0 0 12px">Kamu melawan 8 cacing AI. Arahkan dengan mouse atau sentuh; makan orb untuk tambah skor dan panjang. Kalau AI menabrak badanmu, ia pecah jadi makanan yang bisa kamu makan.</p><button class="btn" onclick="startWormArena()" style="width:100%;background:var(--mint)">Mulai Main Fullscreen</button><div style="font-size:11px;color:var(--muted);margin-top:10px">Peringkat diurutkan berdasarkan panjang tertinggi, lalu skor dan waktu bertahan.</div></div></section><section id="wormRankPage" style="display:none"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Leaderboard realtime</b><span id="wormRankStatus" style="font-size:11px;color:var(--muted)">Menghubungkan…</span></div><div id="wormLeaderboard" class="worm-board-list"></div></section>`,
   songfinder: `<p class="desc">Masukkan potongan lirik yang kamu ingat. Kami akan mencarikan halaman hasil web yang paling relevan—fitur ini hanya mencari judul/artis, tidak memutar musik.</p><div class="song-search-box"><label for="songLyrics" style="margin-top:0">Potongan lirik</label><textarea id="songLyrics" maxlength="300" placeholder="Ketik beberapa kata lirik yang kamu ingat…"></textarea><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap"><small style="color:var(--muted)">Gunakan frasa pendek dan unik untuk hasil lebih akurat.</small><button class="btn" style="margin:0" onclick="searchSongLyrics()">Cari Judul</button></div></div><div id="songSearchStatus" style="font-size:12px;color:var(--muted);margin-top:12px"></div><div id="songSearchResults" class="song-results"></div><p style="font-size:11px;color:var(--muted);margin-top:12px">Pencarian akan membuka mesin pencari eksternal dan mengirimkan potongan lirik yang kamu masukkan ke situs tersebut. Hasil cocok bergantung pada indeks masing-masing situs.</p>`, 
   img2url: `<p class="desc">Upload gambar, sistem akan mengunggahnya ke server gratis dan memberikan URL permanen yang bisa langsung di-share.</p>
 <label>Pilih gambar</label>
@@ -993,6 +1005,7 @@ function openPanel(id){
 }
 
 let wormLeaderboardUnsub=null, wormGame=null, wormFrame=0, wormLastTick=0;
+const WORM_MAX_FOOD=260,WORM_MAX_PATH_POINTS=1200;
 function wormShowPage(which){
   const play=document.getElementById('wormPlayPage'),rank=document.getElementById('wormRankPage');if(!play||!rank)return;
   play.style.display=which==='play'?'block':'none';rank.style.display=which==='rank'?'block':'none';
@@ -1015,54 +1028,107 @@ function renderWormLeaderboard(data){
 }
 function formatWormTime(seconds){const value=Math.max(0,Math.floor(seconds));return `${String(Math.floor(value/60)).padStart(2,'0')}:${String(value%60).padStart(2,'0')}`;}
 function wormDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function wormDistanceSquared(a,b){const dx=a.x-b.x,dy=a.y-b.y;return dx*dx+dy*dy;}
+function wormBodyRadius(s){return Math.min(13,6+s.length*.125)+6;}
+function wormHeadRadius(s){return Math.min(16,8+s.length*.12);}
+function wormPathBounds(path){let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(const point of path){if(point.x<minX)minX=point.x;if(point.y<minY)minY=point.y;if(point.x>maxX)maxX=point.x;if(point.y>maxY)maxY=point.y;}return{minX,minY,maxX,maxY};}
+function wormSpawnIsClear(snakes,candidate){
+  const candidateBounds=wormPathBounds(candidate.path);
+  for(const other of snakes){const gap=(wormBodyRadius(candidate)+wormBodyRadius(other))*1.1,limit=gap*gap,bounds=wormPathBounds(other.path);if(candidateBounds.maxX+gap<bounds.minX||bounds.maxX+gap<candidateBounds.minX||candidateBounds.maxY+gap<bounds.minY||bounds.maxY+gap<candidateBounds.minY)continue;for(let i=0;i<candidate.path.length;i+=8){for(let j=0;j<other.path.length;j+=6){if(wormDistanceSquared(candidate.path[i],other.path[j])<limit)return false;}}}
+  return true;
+}
 function wormAngleDiff(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a));}
 function wormMakeSnake(x,y,color,length,angle,isPlayer=false){const path=[];for(let i=0;i<Math.max(90,length*12);i++)path.push({x:x-Math.cos(angle)*i*1.4,y:y-Math.sin(angle)*i*1.4});return{x,y,color,length,angle,path,isPlayer,brain:Math.random()*0.6+0.8};}
+function dropWormFood(g,s){
+  const path=s.path&&s.path.length?s.path:[{x:s.x,y:s.y}],pieces=Math.max(10,Math.min(60,Math.round(s.length*3)));
+  for(let i=0;i<pieces;i++){
+    if(g.food.length>=(g.foodLimit||WORM_MAX_FOOD)){const replace=g.food.findIndex(food=>!food.drop);if(replace<0)break;g.food.splice(replace,1);}
+    const point=path[Math.min(path.length-1,Math.floor(i*path.length/pieces))];
+    g.food.push({x:point.x+(Math.random()-.5)*28,y:point.y+(Math.random()-.5)*28,color:s.color,size:6+Math.random()*3,drop:true});
+  }
+}
+function wormSetAnalog(clientX,clientY){
+  if(!wormGame||!wormGame.alive)return;
+  const base=document.getElementById('wormJoystick'),knob=document.getElementById('wormJoystickKnob');if(!base||!knob)return;
+  const rect=base.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=clientX-cx,dy=clientY-cy,max=rect.width*.34,dist=Math.hypot(dx,dy),scale=dist>max?max/dist:1;
+  const x=dx*scale,y=dy*scale;knob.style.left=`calc(50% + ${x}px)`;knob.style.top=`calc(50% + ${y}px)`;
+  if(dist>6){wormGame.target=Math.atan2(y,x);wormGame.analogActive=true;}
+}
+function wormResetAnalog(){const knob=document.getElementById('wormJoystickKnob');if(knob){knob.style.left='50%';knob.style.top='50%';}if(wormGame)wormGame.analogActive=false;}
 function startWormArena(){
   const username=window.currentUsername;if(!username){showGlassNotif('Login dulu untuk main dan menyimpan skor.');return;}
   const arena=document.getElementById('wormArena'),canvas=document.getElementById('wormCanvas');if(!arena||!canvas)return;
   if(wormGame&&wormGame.alive)wormGame.alive=false;if(wormFrame)cancelAnimationFrame(wormFrame);
+  const lowEnd=(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4)||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.maxTouchPoints>1&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<=600);
   const player=wormMakeSnake(900,650,'#76f7b0',5,Math.random()*Math.PI*2,true),snakes=[player];
   const colors=['#ff5e7e','#55c8ff','#c494ff','#ffbd55','#ff6fcf','#62f0e5','#ff8359','#b5f36c'];
-  for(let i=0;i<8;i++){const x=180+Math.random()*1440,y=150+Math.random()*1000;snakes.push(wormMakeSnake(x,y,colors[i],7+Math.floor(Math.random()*8),Math.random()*Math.PI*2));}
-  const food=Array.from({length:150},()=>({x:Math.random()*1800,y:Math.random()*1300,color:['#ffd43b','#ff8fab','#7cc6fe','#c9a6ff'][Math.floor(Math.random()*4)]}));
-  wormGame={canvas,ctx:canvas.getContext('2d'),player,snakes,food,score:0,started:Date.now(),alive:true,submitted:false,target:player.angle,keys:{}};
+  for(let i=0;i<(lowEnd?8:12);i++){const length=7+Math.floor(Math.random()*8);let bot,tries=0;do{const x=100+Math.random()*1600,y=100+Math.random()*1100;bot=wormMakeSnake(x,y,colors[i%colors.length],length,Math.random()*Math.PI*2);tries++;}while(tries<24&&(wormDistance(bot,player)<380||!wormSpawnIsClear(snakes,bot)));if(wormDistance(bot,player)>=380&&wormSpawnIsClear(snakes,bot)){bot.aggressive=i<4;snakes.push(bot);}}
+  const food=Array.from({length:lowEnd?100:150},()=>({x:Math.random()*1800,y:Math.random()*1300,color:['#ffd43b','#ff8fab','#7cc6fe','#c9a6ff'][Math.floor(Math.random()*4)]}));
+  wormGame={canvas,ctx:canvas.getContext('2d'),player,snakes,food,foodLimit:lowEnd?160:WORM_MAX_FOOD,score:0,started:Date.now(),alive:true,submitted:false,target:player.angle,keys:{},sensitivity:Math.max(1,Math.min(10,Number(localStorage.getItem('wormTurnSensitivity'))||5)),lowEnd,analogActive:false};
+  const sensitivity=document.getElementById('wormSensitivity'),sensitivityValue=document.getElementById('wormSensitivityValue');if(sensitivity){sensitivity.value=String(wormGame.sensitivity);if(sensitivityValue)sensitivityValue.textContent=sensitivity.value;sensitivity.oninput=()=>{wormGame.sensitivity=Number(sensitivity.value);localStorage.setItem('wormTurnSensitivity',String(wormGame.sensitivity));if(sensitivityValue)sensitivityValue.textContent=sensitivity.value;};}
+  const joystick=document.getElementById('wormJoystick');if(joystick&&!joystick.dataset.bound){joystick.dataset.bound='1';joystick.addEventListener('pointerdown',event=>{event.preventDefault();joystick.setPointerCapture(event.pointerId);wormSetAnalog(event.clientX,event.clientY);});joystick.addEventListener('pointermove',event=>{if(event.buttons)wormSetAnalog(event.clientX,event.clientY);});joystick.addEventListener('pointerup',wormResetAnalog);joystick.addEventListener('pointercancel',wormResetAnalog);}
   document.getElementById('wormGameOver').classList.remove('open');arena.classList.add('open');resizeWormCanvas();
-  if(!arena.dataset.controls){arena.dataset.controls='1';arena.addEventListener('pointermove',event=>{if(!wormGame||!wormGame.alive)return;const r=arena.getBoundingClientRect();wormGame.target=Math.atan2(event.clientY-r.height/2,event.clientX-r.width/2);});document.addEventListener('keydown',event=>{if(!wormGame||!wormGame.alive)return;const key=event.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(key)){wormGame.keys[key]=true;event.preventDefault();}});document.addEventListener('keyup',event=>{if(wormGame)wormGame.keys[event.key.toLowerCase()]=false;});window.addEventListener('resize',resizeWormCanvas);}
+  if(!arena.dataset.controls){arena.dataset.controls='1';arena.addEventListener('pointermove',event=>{if(!wormGame||!wormGame.alive||wormGame.analogActive||event.pointerType==='touch'||event.target.closest('#wormJoystick, .worm-sensitivity'))return;const r=arena.getBoundingClientRect();wormGame.target=Math.atan2(event.clientY-r.height/2,event.clientX-r.width/2);});document.addEventListener('keydown',event=>{if(!wormGame||!wormGame.alive)return;const key=event.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(key)){wormGame.keys[key]=true;event.preventDefault();}});document.addEventListener('keyup',event=>{if(wormGame)wormGame.keys[event.key.toLowerCase()]=false;});window.addEventListener('resize',resizeWormCanvas);}
   if(arena.requestFullscreen)arena.requestFullscreen().then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}).catch(()=>{});
   wormLastTick=0;wormFrame=requestAnimationFrame(runWormFrame);
 }
 window.startWormArena=startWormArena;
-function resizeWormCanvas(){if(!wormGame)return;const c=wormGame.canvas,dpr=Math.min(window.devicePixelRatio||1,2);c.width=Math.floor(innerWidth*dpr);c.height=Math.floor(innerHeight*dpr);c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';wormGame.dpr=dpr;}
+function resizeWormCanvas(){if(!wormGame)return;const c=wormGame.canvas,dpr=Math.min(window.devicePixelRatio||1,wormGame.lowEnd?1.25:1.75);c.width=Math.floor(innerWidth*dpr);c.height=Math.floor(innerHeight*dpr);c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';wormGame.dpr=dpr;}
 function runWormFrame(now){
-  if(!wormGame||!wormGame.alive)return;wormFrame=requestAnimationFrame(runWormFrame);if(now-wormLastTick<24)return;wormLastTick=now;
+  if(!wormGame||!wormGame.alive)return;wormFrame=requestAnimationFrame(runWormFrame);const frameLimit=wormGame.lowEnd?33:28;if(now-wormLastTick<frameLimit)return;const tickScale=wormLastTick?Math.min(wormGame.lowEnd?1.8:1.5,(now-wormLastTick)/24):1;wormLastTick=now;
   const g=wormGame,p=g.player,worldW=1800,worldH=1300;
   for(const s of g.snakes){
-    if(s.isPlayer){let steer=g.target;const k=g.keys;if(k.arrowleft||k.a)steer=p.angle-.7;else if(k.arrowright||k.d)steer=p.angle+.7;else if(k.arrowup||k.w)steer=p.angle;else if(k.arrowdown||k.s)steer=p.angle+Math.PI; s.angle+=Math.max(-.095,Math.min(.095,wormAngleDiff(s.angle,steer)));}
+    if(s.isPlayer){let steer=g.target;const k=g.keys,sensitivity=g.sensitivity||5;if(k.arrowleft||k.a)steer=p.angle-.7;else if(k.arrowright||k.d)steer=p.angle+.7;else if(k.arrowup||k.w)steer=p.angle;else if(k.arrowdown||k.s)steer=p.angle+Math.PI;const turnRate=.035+sensitivity*.021;s.angle+=Math.max(-turnRate*tickScale,Math.min(turnRate*tickScale,wormAngleDiff(s.angle,steer)));}
     else{
       let target=null,best=Infinity;for(const f of g.food){const d=(f.x-s.x)**2+(f.y-s.y)**2;if(d<best){best=d;target=f;}}
       const playerDist=wormDistance(s,p);let tx=target?target.x:s.x+Math.cos(s.angle)*100,ty=target?target.y:s.y+Math.sin(s.angle)*100;
-      if(playerDist<430){tx=p.x+Math.cos(p.angle)*70;ty=p.y+Math.sin(p.angle)*70;}
-      if(s.x<170)tx=worldW*.35;if(s.x>worldW-170)tx=worldW*.65;if(s.y<170)ty=worldH*.35;if(s.y>worldH-170)ty=worldH*.65;
-      const wanted=Math.atan2(ty-s.y,tx-s.x);s.angle+=Math.max(-.052,Math.min(.052,wormAngleDiff(s.angle,wanted)));
+      if(s.aggressive&&playerDist<620){const lead=Math.max(65,Math.min(190,playerDist*.42));tx=p.x+Math.cos(p.angle)*lead;ty=p.y+Math.sin(p.angle)*lead;}
+      if(s.x<150)tx=worldW*.35;if(s.x>worldW-150)tx=worldW*.65;if(s.y<150)ty=worldH*.35;if(s.y>worldH-150)ty=worldH*.65;
+      const wanted=Math.atan2(ty-s.y,tx-s.x),turnRate=s.aggressive ? .067 : .052;s.angle+=Math.max(-turnRate*tickScale,Math.min(turnRate*tickScale,wormAngleDiff(s.angle,wanted)));
     }
-    const speed=s.isPlayer?2.9:2.15*s.brain;s.x+=Math.cos(s.angle)*speed;s.y+=Math.sin(s.angle)*speed;s.path.unshift({x:s.x,y:s.y});const maxPts=s.length*12+40;if(s.path.length>maxPts)s.path.length=maxPts;
+    const speed=(s.isPlayer?2.9:2.15*s.brain)*tickScale;s.x+=Math.cos(s.angle)*speed;s.y+=Math.sin(s.angle)*speed;s.path.unshift({x:s.x,y:s.y});const maxPts=Math.min(s.length*12+40,WORM_MAX_PATH_POINTS);if(s.path.length>maxPts)s.path.length=maxPts;
   }
-  for(let i=g.food.length-1;i>=0;i--){const f=g.food[i];for(const s of g.snakes){if(wormDistance(s,f)<18){g.food.splice(i,1);g.food.push({x:Math.random()*worldW,y:Math.random()*worldH,color:['#ffd43b','#ff8fab','#7cc6fe','#c9a6ff'][Math.floor(Math.random()*4)]});s.length++;if(s.isPlayer)g.score+=10;break;}}}
-  let died=false;for(const s of g.snakes){if(s===p)continue;if(wormDistance(p,s)<15){died=true;break;}for(let i=28;i<s.path.length;i+=10){if(wormDistance(p,s.path[i])<12){died=true;break;}}if(died)break;for(let i=28;i<p.path.length;i+=10){if(wormDistance(s,p.path[i])<12){s.x=100+Math.random()*1600;s.y=100+Math.random()*1100;s.angle=Math.random()*6.28;s.path=Array.from({length:s.length*12},(_,j)=>({x:s.x-Math.cos(s.angle)*j,y:s.y-Math.sin(s.angle)*j}));break;}}}
+  for(let i=g.food.length-1;i>=0;i--){const f=g.food[i];for(const s of g.snakes){if(wormDistanceSquared(s,f)<324){g.food.splice(i,1);g.food.push({x:Math.random()*worldW,y:Math.random()*worldH,color:['#ffd43b','#ff8fab','#7cc6fe','#c9a6ff'][Math.floor(Math.random()*4)]});s.length++;if(s.isPlayer)g.score+=(f.drop?20:10);break;}}}
+  let died=false;const deadEnemies=new Set();
+  for(const s of g.snakes){
+    if(s===p||deadEnemies.has(s))continue;
+    const headGap=(wormHeadRadius(p)+wormHeadRadius(s))*1.5;
+    if(wormDistanceSquared(p,s)<headGap*headGap){died=true;break;}
+    const playerHeadBodyGap=wormHeadRadius(p)*1.25+wormBodyRadius(s);
+    for(let i=2;i<s.path.length;i+=2){if(wormDistanceSquared(p,s.path[i])<playerHeadBodyGap*playerHeadBodyGap){died=true;break;}}
+    if(died)break;
+    let hitAnotherBody=false;
+    const enemyHeadBodyGap=wormHeadRadius(s)*1.25+wormBodyRadius(p);
+    for(let i=2;i<p.path.length;i+=2){if(wormDistanceSquared(s,p.path[i])<enemyHeadBodyGap*enemyHeadBodyGap){hitAnotherBody=true;break;}}
+    if(!hitAnotherBody){
+      for(const other of g.snakes){if(other===s||other===p||deadEnemies.has(other))continue;const bodyGap=wormHeadRadius(s)*1.25+wormBodyRadius(other);for(let i=2;i<other.path.length;i+=4){if(wormDistanceSquared(s,other.path[i])<bodyGap*bodyGap){hitAnotherBody=true;break;}}if(hitAnotherBody)break;}
+    }
+    if(hitAnotherBody)deadEnemies.add(s);
+  }
+  if(deadEnemies.size){for(const enemy of deadEnemies)dropWormFood(g,enemy);g.snakes=g.snakes.filter(s=>!deadEnemies.has(s));
+    for(const enemy of deadEnemies){const length=7+Math.floor(Math.random()*8);let bot,tries=0;do{const x=100+Math.random()*1600,y=100+Math.random()*1100;bot=wormMakeSnake(x,y,enemy.color,length,Math.random()*Math.PI*2);tries++;}while(tries<24&&(wormDistance(bot,p)<380||!wormSpawnIsClear(g.snakes,bot)));if(wormDistance(bot,p)>=380&&wormSpawnIsClear(g.snakes,bot)){bot.aggressive=enemy.aggressive||Math.random()<.25;g.snakes.push(bot);}}
+  }
   if(p.x<8||p.y<8||p.x>worldW-8||p.y>worldH-8)died=true;
   const secs=Math.floor((Date.now()-g.started)/1000);document.getElementById('wormHudScore').textContent=g.score;document.getElementById('wormHudLength').textContent=p.length;document.getElementById('wormHudTime').textContent=formatWormTime(secs);
   drawWormArena();if(died)finishWormRun('Cacingmu dimakan!',true);
 }
 function drawWormArena(){
-  const g=wormGame;if(!g)return;const{ctx,canvas,player:p,dpr}=g,w=innerWidth,h=innerHeight;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#09111d';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2-p.x,h/2-p.y);
-  ctx.strokeStyle='rgba(130,170,220,.075)';ctx.lineWidth=1;for(let x=0;x<=1800;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,1300);ctx.stroke();}for(let y=0;y<=1300;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1800,y);ctx.stroke();}
-  ctx.strokeStyle='#ff5575';ctx.lineWidth=7;ctx.strokeRect(0,0,1800,1300);
-  for(const f of g.food){ctx.beginPath();ctx.fillStyle=f.color;ctx.shadowColor=f.color;ctx.shadowBlur=12;ctx.arc(f.x,f.y,4.5,0,Math.PI*2);ctx.fill();}ctx.shadowBlur=0;
-  for(const s of g.snakes){ctx.beginPath();ctx.moveTo(s.path[0].x,s.path[0].y);for(let i=2;i<s.path.length;i+=2)ctx.lineTo(s.path[i].x,s.path[i].y);ctx.strokeStyle=s.color;ctx.lineWidth=Math.min(24,10+s.length*.22);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();ctx.beginPath();ctx.fillStyle=s.color;ctx.arc(s.x,s.y,Math.min(14,6+s.length*.1),0,Math.PI*2);ctx.fill();ctx.fillStyle='#071018';ctx.beginPath();ctx.arc(s.x+Math.cos(s.angle-.45)*5- Math.sin(s.angle)*3,s.y+Math.sin(s.angle-.45)*5+Math.cos(s.angle)*3,2,0,Math.PI*2);ctx.arc(s.x+Math.cos(s.angle+.45)*5+Math.sin(s.angle)*3,s.y+Math.sin(s.angle+.45)*5-Math.cos(s.angle)*3,2,0,Math.PI*2);ctx.fill();}
+  const g=wormGame;if(!g)return;const{ctx,canvas,player:p,dpr}=g,w=innerWidth,h=innerHeight;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const sky=ctx.createLinearGradient(0,0,w,h);sky.addColorStop(0,'#1495df');sky.addColorStop(.48,'#0874c2');sky.addColorStop(1,'#06417f');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2-p.x,h/2-p.y);
+  ctx.strokeStyle='rgba(190,239,255,.11)';ctx.lineWidth=1;for(let x=0;x<=1800;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,1300);ctx.stroke();}for(let y=0;y<=1300;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1800,y);ctx.stroke();}
+  ctx.strokeStyle='#a8f5ff';ctx.lineWidth=6;ctx.strokeRect(0,0,1800,1300);
+  for(const f of g.food){const size=f.size||5.5;ctx.beginPath();ctx.fillStyle=f.color;ctx.shadowColor=f.color;ctx.shadowBlur=g.lowEnd?0:(f.drop?16:9);ctx.arc(f.x,f.y,size,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.beginPath();ctx.fillStyle='rgba(255,255,255,.72)';ctx.arc(f.x-size*.3,f.y-size*.34,Math.max(1,size*.22),0,Math.PI*2);ctx.fill();if(f.drop){ctx.beginPath();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5;ctx.arc(f.x,f.y,size+2,0,Math.PI*2);ctx.stroke();}}
+  for(const s of g.snakes){
+    const bodyWidth=Math.min(26,12+s.length*.25);ctx.beginPath();ctx.moveTo(s.path[0].x,s.path[0].y);for(let i=2;i<s.path.length;i+=2)ctx.lineTo(s.path[i].x,s.path[i].y);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(3,29,76,.72)';ctx.lineWidth=bodyWidth+5;ctx.stroke();ctx.strokeStyle=s.color;ctx.lineWidth=bodyWidth;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=Math.max(2,bodyWidth*.13);ctx.stroke();
+    ctx.beginPath();for(let i=6;i<s.path.length-1;i+=6){const before=s.path[i-1],after=s.path[i+1],dx=after.x-before.x,dy=after.y-before.y,length=Math.hypot(dx,dy);if(!length)continue;const nx=-dy/length*bodyWidth*.42,ny=dx/length*bodyWidth*.42;ctx.moveTo(s.path[i].x+nx,s.path[i].y+ny);ctx.lineTo(s.path[i].x-nx,s.path[i].y-ny);}ctx.strokeStyle='rgba(3,31,73,.36)';ctx.lineWidth=Math.max(1.4,bodyWidth*.1);ctx.stroke();
+    const head=wormHeadRadius(s);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle);ctx.shadowColor=s.color;ctx.shadowBlur=g.lowEnd?0:7;ctx.beginPath();ctx.ellipse(0,0,head*1.25,head,0,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(2,30,70,.45)';ctx.lineWidth=1.5;ctx.stroke();
+    for(const side of [-1,1]){const ey=side*head*.43;ctx.beginPath();ctx.fillStyle='#fff';ctx.arc(head*.35,ey,head*.34,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.fillStyle='#09213f';ctx.arc(head*.47,ey,head*.17,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.fillStyle='#fff';ctx.arc(head*.51,ey-head*.06,head*.065,0,Math.PI*2);ctx.fill();}
+    ctx.beginPath();ctx.strokeStyle='rgba(2,24,54,.72)';ctx.lineWidth=1.5;ctx.arc(head*.95,0,head*.16,-Math.PI/2,Math.PI/2);ctx.stroke();ctx.restore();
+  }
   ctx.restore();
 }
 async function finishWormRun(reason,showResult=true){
-  const g=wormGame;if(!g||g.submitted)return;g.alive=false;g.submitted=true;if(wormFrame)cancelAnimationFrame(wormFrame);
+  const g=wormGame;if(!g||g.submitted)return;g.alive=false;g.submitted=true;wormResetAnalog();if(wormFrame)cancelAnimationFrame(wormFrame);
   const entry={username:window.currentUsername||'Pemain',score:g.score,length:g.player.length,survival:Math.floor((Date.now()-g.started)/1000),timestamp:Date.now()};
   if(showResult){document.getElementById('wormOverTitle').textContent=reason;document.getElementById('wormOverStats').textContent=`Skor ${entry.score} • Panjang ${entry.length} • Bertahan ${formatWormTime(entry.survival)} — Menyimpan skor…`;document.getElementById('wormGameOver').classList.add('open');}
   if(window.saveWormScore)window.saveWormScore(entry).then(saved=>{if(showResult&&wormGame===g){document.getElementById('wormOverStats').textContent=`Skor ${entry.score} • Panjang ${entry.length} • Bertahan ${formatWormTime(entry.survival)} — ${saved?'Rekor pribadi diperbarui':'Skor lebih rendah dari rekor terbaikmu'}`;}}).catch(error=>{if(showResult&&wormGame===g)document.getElementById('wormOverStats').textContent=`Skor ${entry.score} • Panjang ${entry.length} • Bertahan ${formatWormTime(entry.survival)} — Gagal tersimpan: ${error.message}`;});else if(showResult)document.getElementById('wormOverStats').textContent=`Skor ${entry.score} • Panjang ${entry.length} • Bertahan ${formatWormTime(entry.survival)} — Firebase belum siap.`;
@@ -1589,9 +1655,15 @@ async function loadAIHordeModels(forceRefresh = false) {
   const models = (Array.isArray(payload) ? payload : payload.data || [])
     .filter(model => model && typeof model.id === 'string' && model.id)
     .sort((a, b) => {
+      const aContext = getAIHordeLimit(a, 'context_length', 2048);
+      const bContext = getAIHordeLimit(b, 'context_length', 2048);
+      const aOutput = getAIHordeLimit(a, 'max_completion_tokens', 512);
+      const bOutput = getAIHordeLimit(b, 'max_completion_tokens', 512);
+      const aCapacity = Math.min(aOutput, Math.floor(aContext * 0.65));
+      const bCapacity = Math.min(bOutput, Math.floor(bContext * 0.65));
       const aLoad = (a.x_horde?.queued || 0) / Math.max(1, a.x_horde?.workers || 1);
       const bLoad = (b.x_horde?.queued || 0) / Math.max(1, b.x_horde?.workers || 1);
-      return aLoad - bLoad || (b.x_horde?.workers || 0) - (a.x_horde?.workers || 0);
+      return bCapacity - aCapacity || bContext - aContext || aLoad - bLoad || (b.x_horde?.workers || 0) - (a.x_horde?.workers || 0);
     });
   if (!models.length) throw new Error('Belum ada model AI Horde yang memiliki worker online. Coba lagi nanti.');
   hordeAvailableModels = models;
@@ -1599,18 +1671,69 @@ async function loadAIHordeModels(forceRefresh = false) {
   if (!models.some(model => model.id === activeAiModel)) activeAiModel = models[0].id;
   return models;
 }
+function getAIHordeLimit(model, key, fallback) {
+  const value = Number(model?.[key] ?? model?.top_provider?.[key]);
+  return Number.isFinite(value) && value > 0 ? Math.floor(value) : fallback;
+}
+function isAIHordeContextLimitError(error) {
+  const detail = `${error?.code || ''} ${error?.message || ''}`.toLowerCase();
+  return detail.includes('no_worker_supports_limit') || detail.includes('no worker eligible') || detail.includes('context length that high') || detail.includes('max_context_length');
+}
+function isAIHordeKudosUpfrontError(error) {
+  const detail = `${error?.code || ''} ${error?.message || ''}`.toLowerCase();
+  return detail.includes('kudosupfront') || detail.includes('kudos upfront') || (error?.status === 403 && (detail.includes('free allowance') || detail.includes('not enough kudos')));
+}
+function getAIHordeFreeOutputAllowance(error) {
+  const detail = `${error?.message || ''} ${error?.error?.message || ''}`;
+  const match = detail.match(/(?:free\s+(?:output\s+)?allowance|allowance)[^0-9]{0,60}(\d{2,5})\s*(?:tokens?)?/i) || detail.match(/(\d{2,5})\s*tokens?[^.]{0,40}allowance/i);
+  return match ? Number(match[1]) : 0;
+}
+function estimateAIHordeTokens(messages) {
+  const weightedChars = messages.reduce((sum, message) => sum + String(message.content || '').replace(/[^\x00-\x7F]/g, 'xx').length, 0);
+  // Estimasi konservatif untuk teks campuran; lebih aman daripada asumsi 4 karakter/token.
+  return Math.ceil(weightedChars / 2);
+}
+function fitAIHordeMessages(messages, contextLimit, maxTokens) {
+  const promptBudget = contextLimit - maxTokens - 48;
+  if (promptBudget < 64) throw new Error('Worker AI Horde yang tersedia punya konteks terlalu kecil untuk memproses permintaan ini. Coba pilih model lain atau kirim permintaan lebih singkat.');
+
+  // Buang riwayat lama lebih dulu; pesan terbaru dan instruksi user harus tetap utuh.
+  while (messages.length > 2 && estimateAIHordeTokens(messages) > promptBudget) messages.splice(1, 1);
+
+  const current = messages[messages.length - 1];
+  const docMarker = current.content.indexOf('\n\n--- Dokumen:');
+  if (docMarker !== -1 && estimateAIHordeTokens(messages) > promptBudget) {
+    const beforeDocs = current.content.slice(0, docMarker);
+    const docs = current.content.slice(docMarker);
+    const trimNotice = '\n\n[Dokumen dipotong agar sesuai batas konteks worker AI Horde.]';
+    const baseContent = beforeDocs + trimNotice;
+    let availableDocChars = Math.max(0, (promptBudget - estimateAIHordeTokens(messages.map((message, index) => index === messages.length - 1 ? { content: baseContent } : message))) * 2);
+    do {
+      current.content = beforeDocs + (availableDocChars ? docs.slice(0, availableDocChars) : '') + trimNotice;
+      if (estimateAIHordeTokens(messages) <= promptBudget || !availableDocChars) break;
+      availableDocChars = Math.floor(availableDocChars * 0.8);
+    } while (availableDocChars > 0);
+  }
+
+  if (estimateAIHordeTokens(messages) > promptBudget) {
+    throw new Error('Pesan atau instruksi terlalu panjang untuk batas konteks worker AI Horde yang tersedia. Pesan user tidak dipotong; ringkas permintaan atau pilih model lain, lalu coba lagi.');
+  }
+  return messages;
+}
 async function readAIHordeStream(response, bubble) {
   if (!response.body || !response.body.getReader) throw new Error('Browser ini belum mendukung balasan AI streaming.');
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
-  let buffer = '', output = '', finished = false;
+  let buffer = '', output = '', finished = false, finishReason = '';
   const handleEvent = eventText => {
     const data = eventText.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n');
     if (!data) return;
     if (data === '[DONE]') { finished = true; return; }
     const chunk = JSON.parse(data);
     if (chunk.error) throw new Error(chunk.error.message || 'AI Horde menghentikan balasan.');
-    const content = chunk.choices?.[0]?.delta?.content;
+    const choice = chunk.choices?.[0];
+    if (choice?.finish_reason) finishReason = choice.finish_reason;
+    const content = choice?.delta?.content;
     if (typeof content === 'string' && content) {
       output += content;
       bubble.classList.remove('loading');
@@ -1633,6 +1756,7 @@ async function readAIHordeStream(response, bubble) {
   }
   if (!finished && buffer.trim()) handleEvent(buffer);
   if (!output) throw new Error('AI Horde tidak mengirim teks balasan. Coba lagi atau pilih model lain.');
+  if (finishReason === 'length') output += '\n\n⚠️ Balasan mencapai batas output worker dan mungkin belum lengkap. Coba model dengan kapasitas lebih besar atau minta AI melanjutkan dari bagian terakhir.';
   return output;
 }
 window.beliAiModel = function(modelName) {
@@ -1688,10 +1812,10 @@ async function extractAIDocument(file){
     const slides=[];for(let i=0;i<paths.length;i++){const xml=await zip.file(paths[i]).async('string'),doc=new DOMParser().parseFromString(xml,'application/xml');slides.push(`Slide ${i+1}: `+Array.from(doc.getElementsByTagName('a:t')).map(n=>n.textContent).join(' '));}return slides.join('\n\n');
   }
   if(ext==='doc'||ext==='ppt') throw new Error('Format lama .doc/.ppt belum didukung. Simpan ulang sebagai .docx atau .pptx.');
-  if(['txt','md','csv','rtf'].includes(ext)){
+  if(['txt','md','csv','rtf','html','htm','css','js'].includes(ext)){
     let value=await file.text();if(ext==='rtf') value=value.replace(/\\par\b/g,'\n').replace(/\\'[0-9a-f]{2}/gi,' ').replace(/\\[a-z]+-?\d* ?/gi,'').replace(/[{}]/g,'');return value;
   }
-  throw new Error('Format file belum didukung. Gunakan PDF, DOCX, PPTX, TXT, MD, CSV, atau RTF.');
+  throw new Error('Format file belum didukung. Gunakan PDF, DOCX, PPTX, TXT, MD, CSV, RTF, HTML, CSS, atau JS.');
 }
 window.readAIDocuments=async function(event){
   const files=Array.from(event.target.files||[]),status=document.getElementById('aiFileStatus');event.target.value='';if(!files.length)return;
@@ -1701,7 +1825,7 @@ window.readAIDocuments=async function(event){
 function buildAIDocumentContext(){
   if(!aiAttachedDocs.length)return '';let remaining=AI_DOC_CONTEXT_LIMIT,parts=[];
   for(const doc of aiAttachedDocs){if(remaining<=0)break;const body=doc.text.slice(0,remaining);parts.push(`\n\n--- Dokumen: ${doc.name}${body.length<doc.text.length?' (teks dipotong karena batas konteks)':''} ---\n${body}`);remaining-=body.length;}
-  return `\n\nGunakan isi dokumen terlampir sebagai konteks utama untuk menjawab tugas. Jika informasi tidak ada di dokumen, katakan dengan jelas.\n${parts.join('')}`;
+  return `\n\nGunakan isi dokumen terlampir sebagai konteks utama untuk menjawab tugas. Jika file kode/dokumen terpotong, jangan mengarang bagian yang tidak terlihat; minta konteks yang diperlukan. Jika informasi tidak ada di dokumen, katakan dengan jelas.\n${parts.join('')}`;
 }
 
 async function sendAI() {
@@ -1710,6 +1834,10 @@ async function sendAI() {
   if (!text && !aiAttachedDocs.length) return;
   const userText = text || 'Tolong analisis dokumen yang saya lampirkan dan bantu kerjakan tugas berdasarkan isinya.';
   const documentContext = buildAIDocumentContext();
+  const hasCodeAttachment = aiAttachedDocs.some(doc => /\.(?:html?|css|js)$/i.test(doc.name));
+  const isWebsiteBuildRequest = /\b(?:buat|buatkan|bikin|buatin|bikinin|tolong|pengen|mau|create|build|generate|design|rancang|desainkan)\b/i.test(userText) && /\b(?:html|website|web|situs|halaman|landing\s*page|index(?:\.html)?|aplikasi\s*web)\b/i.test(userText);
+  const isCodeTask = isWebsiteBuildRequest || hasCodeAttachment || /\b(?:html|css|javascript|java\s*script|js|code|coding|kode|program(?:ming)?|website|web|situs|halaman|tampilan|desain(?:kan)?|ui|frontend|front\s*end|portfolio|portofolio|jasa|dark\s*mode|dark\s*theme|tema\s*gelap|landing\s*page|index(?:\.html)?|bug|error|debug|fix|perbaiki|benerin|betulin|tombol|button|klik|click|fitur|find\s*replace|cari\s*ganti)\b|glass?morph(?:ism|sim|ic)?/i.test(userText);
+  const isFullCodeRequest = isWebsiteBuildRequest || /\b(?:lengkap|full|utuh|seluruh|dari\s+nol|from\s+scratch|satu\s+file|single[- ]file|one[- ]file)\b/i.test(userText);
 
   if(!activeAIChatId){ activeAIChatId='chat-'+Date.now()+'-'+Math.random().toString(36).slice(2,8); aiChats.unshift({id:activeAIChatId,title:userText.slice(0,48)||'Percakapan baru',messages:[],updatedAt:Date.now()}); }
   chatHistory.push({role:'user', text:userText, files:aiAttachedDocs.map(doc=>doc.name)});
@@ -1727,9 +1855,9 @@ async function sendAI() {
   try {
     let systemPrompt = '';
     if (aiMode === 'belajar') {
-      systemPrompt = `Kamu adalah asisten AI Ex Tools untuk belajar, menulis, dan membuat kode. Pahami pesan dalam berbagai bahasa, termasuk bahasa gaul, singkatan, typo, dan campuran beberapa bahasa; jangan minta pengguna menerjemahkan jika maksudnya masih bisa dipahami. Balas dengan bahasa yang dipakai pengguna; kalau pengguna meminta bahasa atau gaya tertentu, ikuti permintaan itu. Jika diminta bahasa gaul, pakai slang yang alami dan sesuai konteks, bukan dibuat-buat. Untuk mode belajar, jelaskan seperti teman ngajarin, langsung ke inti, sederhana, dan tidak bertele-tele; gunakan 3-5 poin dan contoh singkat bila membantu. Untuk permintaan pemrograman, bantu buat, jelaskan, perbaiki, dan gabungkan kode sesuai kebutuhan pengguna. Dukung berbagai bahasa dan teknologi pemrograman, termasuk HTML, CSS, JavaScript, Python, SQL, PHP, Java, C, C++, C#, Go, Rust, dan lainnya. Jika pengguna meminta HTML, CSS, dan JavaScript digabung menjadi satu file, berikan satu dokumen HTML lengkap dengan CSS di dalam tag <style> dan JavaScript di dalam tag <script>. Jika meminta beberapa file, pisahkan setiap file dengan nama file yang jelas dan blok kode terpisah. Sertakan instruksi menjalankan kode secara singkat. Jangan mengklaim kode sudah diuji jika belum dijalankan. Tolak bantuan yang bertujuan mencuri data, mengakses akun/sistem tanpa izin, menyebarkan malware, atau merugikan orang lain. Fokus utama mode ini juga membantu materi pelajaran.\n\nATURAN WAJIB:\n1. JIKA user meminta materi, presentasi, atau makalah: Baris PERTAMA harus berupa JUDUL UTAMA (dibungkus **tebal**). Contoh: **Materi Futsal**\n2. Baris KEDUA dan seterusnya adalah isi materi.\n3. Jika user minta pembagian halaman, buatkan format persis seperti yang diminta. Setiap halaman/judul sub-bab diakhiri dengan tanda "---" agar mudah dipisah.\n4. JANGAN berikan kata pengantar, penutup, atau penawaran bantuan.\n5. Jika user bertanya hal di luar materi pelajaran, jawab SINGKAT dan langsung arahkan kembali ke pembuatan materi.`;
+      systemPrompt = `Kamu adalah asisten AI Ex Tools untuk belajar, menulis, dan membuat kode. Pahami pesan dalam berbagai bahasa, termasuk bahasa gaul, singkatan, typo, dan campuran beberapa bahasa; jangan minta pengguna menerjemahkan jika maksudnya masih bisa dipahami. Balas dengan bahasa yang dipakai pengguna; kalau pengguna meminta bahasa atau gaya tertentu, ikuti permintaan itu. Jika diminta bahasa gaul, pakai slang yang alami dan sesuai konteks, bukan dibuat-buat. Untuk mode belajar, jelaskan seperti teman ngajarin, langsung ke inti, sederhana, dan tidak bertele-tele; gunakan 3-5 poin dan contoh singkat bila membantu. Untuk permintaan pemrograman, bantu buat, jelaskan, perbaiki, dan gabungkan kode sesuai kebutuhan pengguna. Dukung berbagai bahasa dan teknologi pemrograman, termasuk HTML, CSS, JavaScript, Python, SQL, PHP, Java, C, C++, C#, Go, Rust, dan lainnya. Jika pengguna meminta membuat website, secara default berikan satu file index.html siap dibuka dengan CSS dan JavaScript di dalam file yang sama; pisahkan file hanya jika pengguna secara jelas memintanya. Sertakan instruksi menjalankan kode secara singkat. Jangan mengklaim kode sudah diuji jika belum dijalankan. Tolak bantuan yang bertujuan mencuri data, mengakses akun/sistem tanpa izin, menyebarkan malware, atau merugikan orang lain. Fokus utama mode ini juga membantu materi pelajaran.\n\nATURAN WAJIB:\n1. JIKA user meminta materi, presentasi, atau makalah: Baris PERTAMA harus berupa JUDUL UTAMA (dibungkus **tebal**). Contoh: **Materi Futsal**\n2. Baris KEDUA dan seterusnya adalah isi materi.\n3. Jika user minta pembagian halaman, buatkan format persis seperti yang diminta. Setiap halaman/judul sub-bab diakhiri dengan tanda "---" agar mudah dipisah.\n4. JANGAN berikan kata pengantar, penutup, atau penawaran bantuan.\n5. Jika user meminta coding, ikuti kebutuhannya secara langsung. Untuk pertanyaan lain di luar materi pelajaran, jawab SINGKAT dan arahkan kembali ke pembuatan materi.`;
     } else {
-     systemPrompt = `Kamu adalah asisten AI Ex Tools untuk membantu belajar, menjawab pertanyaan, dan membuat kode. Pahami pesan dalam berbagai bahasa, termasuk bahasa gaul, singkatan, typo, dan campuran bahasa; jangan minta pengguna menerjemahkan jika maksudnya masih bisa dipahami. Balas dengan bahasa yang dipakai pengguna, kecuali ia meminta bahasa lain. Ikuti gaya yang diminta; jika diminta bahasa gaul, gunakan slang yang alami dan sesuai konteks. Tetap ramah, akurat, santai, dan langsung ke inti. Bantu buat, jelaskan, memperbaiki, dan menggabungkan kode dalam berbagai bahasa pemrograman seperti HTML, CSS, JavaScript, Python, SQL, PHP, Java, C, C++, C#, Go, Rust, dan lainnya. Jika pengguna meminta HTML/CSS/JavaScript dalam satu file, berikan dokumen HTML lengkap dengan CSS di tag <style> dan JavaScript di tag <script>. Jika diminta ikon atau emoji untuk UI/kode, gunakan inline SVG monokrom yang konsisten (currentColor atau satu warna), bukan emoji Unicode berwarna atau emoji chat. Jika meminta beberapa file, beri nama tiap file dan pisahkan blok kodenya dengan jelas. Sertakan cara menjalankan kode secara singkat. Jangan mengklaim kode telah diuji jika belum dijalankan. Tolak permintaan yang bertujuan mencuri data, membobol sistem tanpa izin, membuat malware, atau merugikan orang lain. Jangan mengarang fakta; bila tidak yakin, katakan dengan jujur.`;
+     systemPrompt = `Kamu adalah asisten AI Ex Tools untuk membantu belajar, menjawab pertanyaan, dan membuat kode. Pahami pesan dalam berbagai bahasa, termasuk bahasa gaul, singkatan, typo, dan campuran bahasa; jangan minta pengguna menerjemahkan jika maksudnya masih bisa dipahami. Balas dengan bahasa yang dipakai pengguna, kecuali ia meminta bahasa lain. Ikuti gaya yang diminta; jika diminta bahasa gaul, gunakan slang yang alami dan sesuai konteks. Tetap ramah, akurat, santai, dan langsung ke inti. Bantu buat, jelaskan, memperbaiki, dan menggabungkan kode dalam berbagai bahasa pemrograman seperti HTML, CSS, JavaScript, Python, SQL, PHP, Java, C, C++, C#, Go, Rust, dan lainnya. Jika pengguna meminta membuat website, secara default berikan satu file index.html siap dibuka dengan CSS dan JavaScript di dalam file yang sama; pisahkan file hanya jika pengguna secara jelas memintanya. Jika diminta ikon untuk UI, gunakan inline SVG yang sesuai desain. Jika meminta beberapa file, beri nama tiap file dan pisahkan blok kodenya dengan jelas. Sertakan cara menjalankan kode secara singkat. Jangan mengklaim kode telah diuji jika belum dijalankan. Tolak permintaan yang bertujuan mencuri data, membobol sistem tanpa izin, membuat malware, atau merugikan orang lain. Jangan mengarang fakta; bila tidak yakin, katakan dengan jujur.`;
     }
     const modelPresetInstructions = {
       sonnet35: 'Mode cepat: utamakan jawaban singkat, jelas, dan langsung ke inti.',
@@ -1738,55 +1866,99 @@ async function sendAI() {
       codingi9: 'Mode coding: prioritaskan solusi kode yang benar, lengkap, dan mudah dijalankan.'
     };
     systemPrompt += `\n\nGaya balasan yang dipilih: ${modelPresetInstructions[activeAiModelPreset] || modelPresetInstructions.sonnet35}`;
+    systemPrompt += `\n\nATURAN KERJA KODE — PRIORITASKAN INSTRUKSI USER DAN JAGA SCOPE:\n- Pahami bahasa santai, singkatan, dan typo; pastikan hasil sesuai yang benar-benar diminta.\n- Saat memperbaiki file/kode yang diberikan, ubah hanya bagian yang diperlukan untuk permintaan itu. Pertahankan desain, nama, alur, fitur, dan kode lain yang tidak terkait; jangan melakukan rewrite, refactor, atau perubahan file tambahan tanpa diminta. Jangan bilang bug sudah diperbaiki bila hanya memberi saran.\n- Jika kode/file sumber yang dibutuhkan belum diberikan atau konteksnya kurang, minta user mengirim file atau bagian kode yang tepat. Jangan mengarang isi file atau mengklaim telah mengubahnya.\n- FIND/REPLACE hanya jika user secara eksplisit meminta format find-replace. Saat diminta, berikan pasangan FIND dan REPLACE yang persis, lengkap, unik di file, dan hanya mencakup perubahan yang diminta; jangan pakai elipsis atau menyertakan blok yang tidak perlu. Jika tidak diminta, jangan gunakan format itu.\n- PEMBUATAN WEBSITE: perlakukan semua detail yang user minta sebagai kriteria wajib, jangan menggantinya dengan demo generik. Keluarkan tepat satu blok kode berlabel html berisi dokumen HTML5 mandiri untuk index.html; CSS wajib berada di dalam <style> dan JavaScript di dalam <script>. Jangan keluarkan style.css, script.js, atau referensi file lokal terpisah kecuali user jelas meminta file terpisah. Jika jawaban terlalu panjang, sederhanakan implementasi tetapi tetap hasilkan satu dokumen yang utuh; jangan membagi atau memotong kode. Pastikan struktur HTML, CSS, JS lengkap dan selector cocok. Terapkan desain yang diminta sungguh-sungguh: untuk glassmorphism gunakan latar transparan berlapis, backdrop-filter blur, border halus, kontras yang terbaca, dan fallback bila blur tidak didukung. Buat halaman responsif. Semua tombol dan tautan yang terlihat harus diberi styling khusus (bukan tampilan default biru browser), keadaan hover/focus yang jelas, serta aksi yang benar-benar sesuai label; jangan membuat tombol mati. Hormati permintaan animasi dan smooth scrolling tanpa mengabaikan prefers-reduced-motion. Jika user meminta kartu/paket harga menuju WhatsApp, buat seluruh kartu yang diminta bisa diklik dan mengarah ke wa.me memakai nomor yang user berikan (ubah nomor lokal Indonesia berawalan 0 menjadi 62 pada URL) serta pesan yang di-encode; jangan mengarang nomor. Jangan mengarang backend, pembayaran, tarif, atau layanan yang belum diminta.\n- Jika user secara jelas meminta beberapa file, berikan setiap file lengkap dengan nama file yang jelas. Untuk bug, pertahankan seluruh kode yang tidak terkait dan buat perbaikan sekecil mungkin; jika sumber belum cukup atau terpotong, minta bagian yang diperlukan. FIND/REPLACE hanya jika user eksplisit memintanya, dengan teks persis dari sumber. Jelaskan singkat perubahan dan jangan mengklaim kode sudah diuji jika belum dijalankan.`;
 
     let messages = [
       { role: 'system', content: systemPrompt },
-      ...chatHistory.slice(-9, -1).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text || '' })),
-      { role: 'user', content: `Pahami pertanyaan ini dalam bahasa apa pun, termasuk bahasa gaul, singkatan, typo, dan campuran bahasa. Balas dengan bahasa yang saya gunakan, kecuali saya meminta bahasa lain. Ikuti gaya bahasa yang saya minta. Pertanyaan: ${userText}${documentContext}` }
+      ...chatHistory.slice(0, -1).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text || '' })),
+      { role: 'user', content: `${isWebsiteBuildRequest ? 'Ini permintaan PEMBUATAN WEBSITE. Anggap setiap detail di brief sebagai syarat wajib. Buat hasil final index.html yang benar-benar siap dibuka, tampil menarik, sesuai tujuan dan desain yang dijelaskan. Jawab hanya dengan satu blok kode html berisi seluruh dokumen; jangan pecah menjadi file atau beberapa blok. Jangan ganti spesifikasi dengan contoh generik.\nBRIEF USER (pertahankan maksud dan semua detail):\n' : 'Pahami pertanyaan dalam bahasa yang saya gunakan, termasuk slang dan typo. Ikuti permintaan dan scope saya.\n'}${userText}${documentContext}` }
     ];
 
     let replyText = '';
 
     {
       const availableModels = await loadAIHordeModels();
-      if (!availableModels.some(model => model.id === activeAiModel)) activeAiModel = availableModels[0].id;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 240000);
-      try {
-        const res = await fetch(`${HORDE_CHAT_API}/chat/completions`, {
-          method: 'POST',
-          headers: {
-            'Authorization': 'Bearer 0000000000',
-            'Content-Type': 'application/json',
-            'X-Title': 'Ex Tools'
-          },
-          body: JSON.stringify({
-            model: activeAiModel,
-            messages: messages,
-            temperature: 0.5,
-            max_tokens: 512,
-            stream: true
-          }),
-          signal: controller.signal
-        });
+      if (isCodeTask || !availableModels.some(model => model.id === activeAiModel)) activeAiModel = availableModels[0].id;
+      const selectedModel = availableModels.find(model => model.id === activeAiModel);
+      const contextLimit = getAIHordeLimit(selectedModel, 'context_length', 2048);
+      const completionLimit = getAIHordeLimit(selectedModel, 'max_completion_tokens', 512);
+      const desiredOutput = Math.max(16, Math.min(completionLimit, contextLimit));
+      if (isWebsiteBuildRequest) {
+        messages[0].content = `Kamu AI coding assistant. Pahami dan ikuti SELURUH brief user, termasuk slang/typo dan tiap detail visual, isi, serta interaksi; jangan ganti dengan template generik. Buat website profesional yang terasa selesai, bukan wireframe/halaman polos. Output hanya SATU blok kode html: dokumen HTML5 lengkap siap jadi index.html, CSS di <style>, JS di <script>. Pertahankan semua fitur, teks, warna, animasi, dan tujuan tautan yang diminta; jangan pecah file, tambah penjelasan luar kode, atau buat placeholder/tombol mati. Desain responsif, hierarki visual dan spacing rapi, kontras jelas, semua tombol/link styled dan berfungsi, hormati prefers-reduced-motion. Jika detail kurang, pilih desain konsisten dan menarik. Selector harus cocok; hindari dependency/file eksternal kecuali diminta. Cek tiap syarat brief sebelum output. Jika kapasitas kecil, sederhanakan implementasi saja—jangan hilangkan syarat atau potong HTML. Jangan klaim telah menguji.`;
+      } else if (contextLimit <= 4096) {
+        messages[0].content = `Kamu AI assistant. Pahami bahasa, slang, singkatan, typo, dan ikuti seluruh instruksi serta scope user; jangan mengganti permintaan dengan jawaban/template generik. Coding: solusi benar dan langsung dipakai, pertahankan bagian tak terkait. Jika membuat website, satu index.html lengkap dengan CSS di <style> dan JS di <script> kecuali user meminta file terpisah; ikuti semua detail desain, fitur, teks, dan interaksi; jangan buat tombol mati/placeholder. Jika sumber bug kurang, minta kodenya. FIND/REPLACE hanya jika diminta eksplisit. Jangan klaim sudah menguji.\nMode: ${aiMode}; gaya: ${modelPresetInstructions[activeAiModelPreset] || modelPresetInstructions.sonnet35}`;
+      }
+      const lastMessage = messages[messages.length - 1];
+      const documentMarker = lastMessage.content.indexOf('\n\n--- Dokumen:');
+      const promptWithoutDocuments = documentMarker < 0 ? messages : messages.map((message, index) => index === messages.length - 1 ? { ...message, content: message.content.slice(0, documentMarker) } : message);
+      const corePromptTokens = estimateAIHordeTokens(promptWithoutDocuments);
+      const outputBudget = Math.max(16, Math.min(desiredOutput, completionLimit, contextLimit - corePromptTokens - 48));
+      fitAIHordeMessages(messages, contextLimit, outputBudget);
+      const maxTokens = Math.max(16, Math.min(outputBudget, completionLimit, contextLimit - estimateAIHordeTokens(messages) - 48));
+      let requestOutput = maxTokens;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const attemptContext = getAIHordeLimit(selectedModel, 'context_length', contextLimit);
+        const attemptCompletion = getAIHordeLimit(selectedModel, 'max_completion_tokens', completionLimit);
+        fitAIHordeMessages(messages, attemptContext, requestOutput);
+        requestOutput = Math.max(16, Math.min(requestOutput, attemptCompletion, attemptContext - estimateAIHordeTokens(messages) - 48));
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 240000);
+        try {
+          const res = await fetch(`${HORDE_CHAT_API}/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer 0000000000',
+              'Content-Type': 'application/json',
+              'X-Title': 'Ex Tools'
+            },
+            body: JSON.stringify({
+              model: activeAiModel,
+              messages: messages,
+              temperature: isCodeTask ? 0.2 : 0.5,
+              max_tokens: requestOutput,
+              stream: true
+            }),
+            signal: controller.signal
+          });
 
-        if (!res.ok) {
-          const errText = await res.text().catch(() => '');
-          let errMessage = errText;
-          try {
-            const errData = JSON.parse(errText);
-            errMessage = errData.error?.message || errData.message || errText;
-          } catch (e) {}
-          const error = new Error(errMessage || `HTTP ${res.status} - Coba lagi nanti`);
-          error.status = res.status;
-          throw error;
+          if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            let errMessage = errText, errCode = '';
+            try {
+              const errData = JSON.parse(errText);
+              errMessage = errData.error?.message || errData.message || errText;
+              errCode = errData.error?.code || errData.code || '';
+            } catch (e) {}
+            const error = new Error(errMessage || `HTTP ${res.status} - Coba lagi nanti`);
+            error.status = res.status;
+            error.code = errCode;
+            throw error;
+          }
+          replyText = await readAIHordeStream(res, loadingBubble);
+          break;
+        } catch (error) {
+          if (error.name === 'AbortError') throw new Error('Antrean AI terlalu lama (lebih dari 4 menit). Coba lagi nanti.');
+          if (attempt > 0) throw error;
+          if (isAIHordeContextLimitError(error)) {
+            const refreshedModels = await loadAIHordeModels(true);
+            const refreshedModel = refreshedModels.find(model => model.id === activeAiModel);
+            const refreshedContext = getAIHordeLimit(refreshedModel, 'context_length', contextLimit);
+            const refreshedCompletion = getAIHordeLimit(refreshedModel, 'max_completion_tokens', completionLimit);
+            selectedModel.context_length = refreshedContext;
+            if (selectedModel.top_provider) selectedModel.top_provider.context_length = refreshedContext;
+            selectedModel.top_provider = { ...(selectedModel.top_provider || {}), max_completion_tokens: refreshedCompletion };
+            requestOutput = Math.max(16, Math.min(Math.floor(requestOutput / 2), refreshedCompletion, Math.floor(refreshedContext * 0.35)));
+          } else if (isAIHordeKudosUpfrontError(error)) {
+            const freeAllowance = getAIHordeFreeOutputAllowance(error);
+            const reducedOutput = freeAllowance > 0 && freeAllowance < requestOutput ? freeAllowance : 0;
+            if (reducedOutput < 16 || reducedOutput >= requestOutput) throw error;
+            requestOutput = reducedOutput;
+          } else {
+            throw error;
+          }
+        } finally {
+          clearTimeout(timeoutId);
         }
-        replyText = await readAIHordeStream(res, loadingBubble);
-      } catch (error) {
-        if (error.name === 'AbortError') throw new Error('Antrean AI terlalu lama (lebih dari 4 menit). Coba lagi nanti.');
-        throw error;
-      } finally {
-        clearTimeout(timeoutId);
       }
     }
 
@@ -1798,8 +1970,12 @@ async function sendAI() {
     else if (err && err.message) msg = err.message;
     else if (err && err.error && err.error.message) msg = err.error.message;
     const lowerMsg=msg.toLowerCase();
-    if((err && err.status === 403) || lowerMsg.includes('kudosupfront') || lowerMsg.includes('kudos upfront')){
-      msg='Batas gratis anonim AI Horde terlampaui. Coba kurangi panjang chat atau dokumen, pilih model lain yang antreannya lebih ringan, lalu kirim ulang.';
+    if(isAIHordeContextLimitError(err)){
+      msg='Batas konteks worker AI Horde berubah atau terlalu kecil untuk permintaan ini. Coba kirim ulang (batas worker bisa berubah), ringkas dokumen/pesan, atau pilih model lain.';
+    } else if(isAIHordeKudosUpfrontError(err)){
+      msg='AI Horde menolak request gratis karena batas token atau kudos saat ini tidak cukup. Sistem mencoba ulang dengan output lebih kecil bila batas tokennya terdeteksi; jika tetap gagal, tunggu antrean lebih ringan lalu coba lagi. Mengganti model belum tentu menambah jatah gratis.';
+    } else if(err && err.status === 403){
+      msg='AI Horde menolak request ini (HTTP 403). Periksa akses layanan atau coba lagi nanti.';
     } else if((err && err.status === 429) || lowerMsg.includes('rate limit') || lowerMsg.includes('too many requests')){
       msg='AI Horde sedang membatasi permintaan. Tunggu sebentar sebelum mencoba lagi.';
     } else if(lowerMsg.includes('failed to fetch')||lowerMsg.includes('networkerror')||lowerMsg.includes('load failed')){
